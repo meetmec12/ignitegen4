@@ -29,6 +29,25 @@ class Tables extends Controller
         return trim($value);
     }
 
+    /**
+     * Normalize a field label for storage and generated-code emission.
+     *
+     * Labels are written into generated PHP and view markup, so anything
+     * that could carry markup or code — angle brackets, control characters
+     * and characters outside a plain-text repertoire — is stripped before
+     * the value reaches the config store.
+     */
+    private function sanitizeLabel(?string $value): string
+    {
+        $value = $this->sanitizeValue($value);
+
+        return preg_replace(
+            "/[^\p{L}\p{N} _.,:;!?()'\-&%\/]/u",
+            '',
+            $value
+        ) ?? '';
+    }
+
     public function index(): string
     {
         $tables = [];
@@ -134,7 +153,7 @@ class Tables extends Controller
 
             $fields[$fieldName] = [
                 'name'       => $fieldName,
-                'label'      => $this->sanitizeValue((string) ($fieldConfig['label'] ?? '')),
+                'label'      => $this->sanitizeLabel((string) ($fieldConfig['label'] ?? '')),
                 'input_type' => $inputType,
                 'required'   => array_key_exists('required', $fieldConfig),
                 'searchable' => array_key_exists('searchable', $fieldConfig),

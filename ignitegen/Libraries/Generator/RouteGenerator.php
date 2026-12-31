@@ -136,7 +136,7 @@ PHP;
         }
 
         if ($deleteRoute) {
-            $lines .= "    \$routes->get('delete/(:num)', '{$controller}::delete/$1');\n";
+            // Deletes are POST-only so the CSRF filter always covers them.
             $lines .= "    \$routes->post('delete/(:num)', '{$controller}::delete/$1');\n";
         }
 

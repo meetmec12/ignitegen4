@@ -33,10 +33,23 @@ class ModelGenerator
         $className     = $this->toStudlyCase($table) . 'Model';
         $primaryKey    = $this->detectPrimaryKey($schema);
         $fieldConfigs  = is_array($options['fields'] ?? null) ? $options['fields'] : [];
-        $allowedFields = array_filter(
-            array_keys($schema),
-            fn ($col) => $col !== $primaryKey
-        );
+        $hasTimestamps = isset($schema['created_at'], $schema['updated_at']);
+
+        $allowedFields = [];
+
+        foreach (array_keys($schema) as $col) {
+            if ($col === $primaryKey) {
+                continue;
+            }
+
+            // Timestamp columns are managed by the model itself and only
+            // belong in allowedFields when timestamp tracking is enabled.
+            if (in_array($col, ['created_at', 'updated_at'], true) && ! $hasTimestamps) {
+                continue;
+            }
+
+            $allowedFields[] = $col;
+        }
 
         $content = $this->buildContent(
             $table,
@@ -44,7 +57,8 @@ class ModelGenerator
             $primaryKey,
             $allowedFields,
             $schema,
-            $fieldConfigs
+            $fieldConfigs,
+            $hasTimestamps
         );
 
         $filePath  = $this->appPath . '/Models/' . $className . '.php';
@@ -67,7 +81,8 @@ class ModelGenerator
         string $primaryKey,
         array $allowedFields,
         array $schema,
-        array $fieldConfigs
+        array $fieldConfigs,
+        bool $hasTimestamps
     ): string {
         $allowed = implode(
             ",\n        ",
@@ -75,6 +90,14 @@ class ModelGenerator
         );
 
         $validationRules = $this->buildValidationRules($primaryKey, $schema, $fieldConfigs);
+
+        // Timestamps are only enabled when the table really carries both
+        // created_at and updated_at columns; otherwise BaseModel would try
+        // to write to columns that do not exist.
+        $timestampBlock = $hasTimestamps
+            ? "    protected \$useTimestamps = true;\n    protected \$createdField  = 'created_at';\n"
+                . "    protected \$updatedField  = 'updated_at';\n"
+            : "    protected \$useTimestamps = false;\n";
 
         $start = $this->config->customCodeStart;
         $end   = $this->config->customCodeEnd;
@@ -99,11 +122,7 @@ class {$className} extends Model
         {$allowed}
     ];
 
-    protected \$useTimestamps = true;
-    protected \$createdField  = 'created_at';
-    protected \$updatedField  = 'updated_at';
-
-{$validationRules}
+{$timestampBlock}{$validationRules}
     protected \$validationMessages = [];
     protected \$skipValidation     = false;
 
@@ -139,7 +158,7 @@ PHP;
         $lines = [];
 
         foreach ($schema as $col => $meta) {
-            if ($col === $primaryKey) {
+            if ($col === $primaryKey || in_array($col, ['created_at', 'updated_at'], true)) {
                 continue;
             }
 

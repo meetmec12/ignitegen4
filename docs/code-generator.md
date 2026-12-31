@@ -5,10 +5,10 @@
 The generator pipeline runs in this order for each selected table:
 
 1. **SchemaReader** connects to MySQL and returns column metadata.
-2. **ModelGenerator** produces a CI4 Model with `$allowedFields`, timestamps, schema-derived validation rules and a custom block.
+2. **ModelGenerator** produces a CI4 Model with `$allowedFields`, schema-derived validation rules and a custom block. `$useTimestamps` (with `createdField`/`updatedField`) is only enabled when the table actually has `created_at` and `updated_at` columns; tables without them get `$useTimestamps = false` and neither field assignment.
 3. **ControllerGenerator** produces a controller with List / Add / Edit / View / Delete methods, each wrapped in `BEGIN CUSTOM` / `END CUSTOM` hooks.
 4. **ViewGenerator** produces Bootstrap 5 views for each selected page type, plus the shared `app/Views/layouts/main.php` layout.
-5. **MigrationGenerator** produces a CI4 Migration documenting the table schema.
+5. **MigrationGenerator** produces a CI4 Migration documenting the table schema: the detected primary key column, mapped column types, and database defaults rendered as PHP literals (`RawSql` for expression defaults such as `CURRENT_TIMESTAMP`).
 6. **RouteGenerator** rewrites `app/Config/Routes-Generated.php` from the tables of the current run.
 
 All files are written by `CodeGenerator::writeWithCustomBlocks()`, which preserves any existing custom blocks before overwriting.
@@ -23,7 +23,7 @@ With the default configuration (`ignitegen.outputPath = 'app'`) generation write
 | Controllers | `app/Controllers/<Table>Controller.php` |
 | Views | `app/Views/<table>/<page>.php` |
 | Layout | `app/Views/layouts/main.php` |
-| Migrations | `app/Database/Migrations/<timestamp>_Create<Table>Table.php` |
+| Migrations | `app/Database/Migrations/<table-stamp>_Create<Table>Table.php` (one stable file per table, rewritten in place) |
 | Routes | `app/Config/Routes-Generated.php` |
 
 Generated classes use the `App\Models` and `App\Controllers` namespaces, so they are part of the running application immediately.
@@ -38,9 +38,9 @@ Set `ignitegen.outputPath` to any other folder (for example `export`) to write a
 - `GET|POST <base>/add`
 - `GET|POST <base>/edit/(:num)`
 - `GET <base>/view/(:num)`
-- `GET|POST <base>/delete/(:num)` (emitted when add or edit pages are generated)
+- `POST <base>/delete/(:num)` (emitted when add or edit pages are generated; deletes are POST-only so the CSRF filter always covers them)
 
-Only the page types selected for a table are emitted. Unselecting a table and generating again removes its route group, because the file is rebuilt from exactly the tables chosen in the latest run. Controller and view files are not deleted; selecting the table again re-registers its routes.
+Only the page types selected for a table are emitted, and the generated views render their Add/Edit/View/Delete actions only for page types that are part of the same selection, so a link never points at a route that was not registered. Delete actions are inline POST forms carrying `csrf_field()`. Unselecting a table and generating again removes its route group, because the file is rebuilt from exactly the tables chosen in the latest run. Controller and view files are not deleted; selecting the table again re-registers its routes.
 
 ## Authentication
 
@@ -57,7 +57,7 @@ The model generator derives `$validationRules` from the schema:
 
 Field configuration saved in the Tables screen overrides the schema-derived values where present: labels are emitted as rule labels and in the generated views, and a checked **Required** flag always emits `required`. `permitted_char_set` is never generated automatically, because the column character repertoire cannot be derived safely from the schema.
 
-Field input types also drive the generated form controls (`text`, `number`, `email`, `textarea`, `select`, `date`, `file`), and searchable fields become filters on the generated list page.
+Field input types also drive the generated form controls (`text`, `number`, `email`, `textarea`, `select`, `date`, `file`), searchable fields become filters on the generated list page, and labels are stored markup-free (the Tables screen strips characters outside a plain-text repertoire) and HTML-escaped again when they are written into generated view markup.
 
 ## Custom Code Blocks
 
@@ -89,4 +89,4 @@ Open `/ignitegen/generate` in your browser, select the tables and page types, an
 vendor/bin/phpunit
 ```
 
-`tests/CustomBlockPreservationTest.php` covers custom-block preservation across regeneration, idempotent route rewriting with manual routes kept, and schema-derived model validation.
+`tests/CustomBlockPreservationTest.php` covers custom-block preservation across regeneration, idempotent route rewriting with manual routes kept, and schema-derived model validation. `tests/MigrationIdempotencyTest.php` covers the stable per-table migration file (regeneration adds no second file, custom blocks inside it survive), schema-faithful migration code, model timestamps driven by the real columns, POST-only delete routes and route/view agreement with the selected page types.

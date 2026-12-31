@@ -7,9 +7,15 @@ use IgniteGen\Config\IgniteGen as IgniteGenConfig;
 /**
  * ViewGenerator
  *
- * Generates Bootstrap 5 views for List, Add, Edit and View operations.
- * Field labels and input types saved in the IgniteGen UI drive the markup,
- * and every page carries custom code blocks that survive regeneration.
+ * Generates Bootstrap 5 views for the page types selected for a table:
+ * List, Add, Edit and View. Field labels and input types saved in the
+ * IgniteGen UI drive the markup, and every page carries custom code blocks
+ * that survive regeneration.
+ *
+ * Action links (Add/Edit/View/Delete) are only emitted for page types that
+ * are selected for the table, so every rendered link matches a route that
+ * RouteGenerator registers for the same selection. Delete actions are
+ * rendered as inline POST forms carrying the CSRF token, never as anchors.
  *
  * The shared layout (app/Views/layouts/main.php) is also rewritten; the
  * theme stored in the UI is emitted as a data-theme attribute on <html>
@@ -34,18 +40,17 @@ class ViewGenerator
      */
     public function generate(string $table, array $schema, array $options = []): array
     {
-        $pages       = is_array($options['pages'] ?? null) && $options['pages'] !== []
-            ? $options['pages'] : ['list', 'add', 'edit', 'view'];
-        $fields      = is_array($options['fields'] ?? null) ? $options['fields'] : [];
-        $theme       = (string) ($options['theme'] ?? $this->config->defaultTheme);
-        $viewDir     = $this->appPath . '/Views/' . strtolower($table);
-        $written     = [];
-        $primaryKey  = $this->detectPrimaryKey($schema);
+        $pages      = $this->normalizePages($options['pages'] ?? null);
+        $fields     = is_array($options['fields'] ?? null) ? $options['fields'] : [];
+        $theme      = (string) ($options['theme'] ?? $this->config->defaultTheme);
+        $viewDir    = $this->appPath . '/Views/' . strtolower($table);
+        $written    = [];
+        $primaryKey = $this->detectPrimaryKey($schema);
 
         $generator = new CodeGenerator();
 
         foreach ($pages as $page) {
-            $content  = $this->buildView((string) $page, $table, $schema, $fields, $primaryKey);
+            $content  = $this->buildView($page, $table, $schema, $fields, $primaryKey, $pages);
             $filePath = $viewDir . '/' . $page . '.php';
             $generator->writeWithCustomBlocks($filePath, $content);
             $written[] = $filePath;
@@ -71,6 +76,26 @@ class ViewGenerator
 
     // ----------------------------------------------------------------
 
+    /**
+     * Selected page types, ordered and restricted to the supported set.
+     *
+     * @param  array<string>|null $pages
+     * @return array<string>
+     */
+    private function normalizePages(?array $pages): array
+    {
+        $pages = array_values(array_intersect(
+            ['list', 'add', 'edit', 'view'],
+            array_map('strval', (array) ($pages ?? []))
+        ));
+
+        if ($pages === []) {
+            $pages = ['list', 'add', 'edit', 'view'];
+        }
+
+        return $pages;
+    }
+
     private function detectPrimaryKey(array $schema): string
     {
         foreach ($schema as $col => $meta) {
@@ -87,11 +112,22 @@ class ViewGenerator
         return isset($fields[$col]) && is_array($fields[$col]) ? $fields[$col] : [];
     }
 
-    private function label(array $fields, string $col): string
+    /**
+     * Raw label text for a column, falling back to the column name.
+     */
+    private function labelText(array $fields, string $col): string
     {
         $label = trim((string) ($this->fieldConfig($fields, $col)['label'] ?? ''));
 
-        return addcslashes($label !== '' ? $label : ucwords(str_replace('_', ' ', $col)), "'\\");
+        return $label !== '' ? $label : ucwords(str_replace('_', ' ', $col));
+    }
+
+    /**
+     * HTML-escaped label for emission into generated view markup.
+     */
+    private function htmlLabel(array $fields, string $col): string
+    {
+        return htmlspecialchars($this->labelText($fields, $col), ENT_QUOTES, 'UTF-8');
     }
 
     private function inputType(array $fields, string $col): string
@@ -127,34 +163,53 @@ class ViewGenerator
         return "<?php // {$start}:{$label} ?>\n<?php // {$end} ?>";
     }
 
+    /**
+     * @param  array<string> $pages Page types selected for the table
+     */
     private function buildView(
         string $page,
         string $table,
         array $schema,
         array $fields,
-        string $primaryKey
+        string $primaryKey,
+        array $pages
     ): string {
         $title = ucfirst($page) . ' — ' . ucwords(str_replace('_', ' ', $table));
 
         return match ($page) {
-            'list'  => $this->buildList($table, $schema, $fields, $title),
-            'add'   => $this->buildForm($table, $schema, $fields, $title, 'add', $primaryKey),
-            'edit'  => $this->buildForm($table, $schema, $fields, $title, 'edit', $primaryKey),
-            'view'  => $this->buildViewPage($table, $schema, $fields, $title, $primaryKey),
+            'list'  => $this->buildList($table, $schema, $fields, $title, $primaryKey, $pages),
+            'add'   => $this->buildForm($table, $schema, $fields, $title, 'add', $primaryKey, $pages),
+            'edit'  => $this->buildForm($table, $schema, $fields, $title, 'edit', $primaryKey, $pages),
+            'view'  => $this->buildViewPage($table, $schema, $fields, $title, $primaryKey, $pages),
             default => "<?php /* {$page} view for {$table} */ ?>\n",
         };
     }
 
-    private function buildList(string $table, array $schema, array $fields, string $title): string
-    {
+    /**
+     * @param  array<string> $pages
+     */
+    private function buildList(
+        string $table,
+        array $schema,
+        array $fields,
+        string $title,
+        string $primaryKey,
+        array $pages
+    ): string {
         $routeBase   = strtolower($table);
         $headers     = '';
         $cells       = '';
         $searchForm  = '';
         $searchables = [];
 
+        $addPage    = in_array('add', $pages, true);
+        $editPage   = in_array('edit', $pages, true);
+        $viewPage   = in_array('view', $pages, true);
+        $deleteForm = $addPage || $editPage;
+        $hasActions = $addPage || $editPage || $viewPage || $deleteForm;
+
         foreach ($schema as $col => $meta) {
-            $headers .= "                    <th>" . $this->label($fields, $col) . "</th>\n";
+            $headers .= "                    <th>" . $this->htmlLabel($fields, $col) . "</th>\n";
             $cells   .= "                    <td><?= esc(\$row['{$col}']) ?></td>\n";
 
             if ($this->isSearchable($fields, $col)) {
@@ -166,9 +221,11 @@ class ViewGenerator
             $inputs = '';
 
             foreach ($searchables as $col) {
+                $label = $this->htmlLabel($fields, $col);
+
                 $inputs .= <<<HTML
                 <div class="col-md-3">
-                    <label class="form-label" for="search_{$col}">{$this->label($fields, $col)}</label>
+                    <label class="form-label" for="search_{$col}">{$label}</label>
                     <input type="text" class="form-control" id="search_{$col}"
                            name="search[{$col}]" value="<?= esc(\$searchTerms['{$col}'] ?? '') ?>">
                 </div>
@@ -187,6 +244,45 @@ HTML;
 HTML;
         }
 
+        $addButton = $addPage
+            ? "<a href=\"/{$routeBase}/add\" class=\"btn btn-primary\">Add New</a>"
+            : '';
+
+        $headerCell = $hasActions ? "                <th>Actions</th>\n" : '';
+
+        $actions = '';
+
+        if ($viewPage) {
+            $actions .= <<<HTML
+                    <a href="/{$routeBase}/view/<?= \$row['{$primaryKey}'] ?>" class="btn btn-sm btn-info">View</a>
+HTML;
+        }
+
+        if ($editPage) {
+            $actions .= ($actions !== '' ? "\n" : '') . <<<HTML
+                    <a href="/{$routeBase}/edit/<?= \$row['{$primaryKey}'] ?>" class="btn btn-sm btn-warning">Edit</a>
+HTML;
+        }
+
+        if ($deleteForm) {
+            $actions .= ($actions !== '' ? "\n" : '') . <<<HTML
+                    <form action="/{$routeBase}/delete/<?= \$row['{$primaryKey}'] ?>" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this record?');">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+HTML;
+        }
+
+        $actionCell = $hasActions
+            ? <<<HTML
+
+                <td>
+{$actions}
+                </td>
+HTML
+            : '';
+
         $before = $this->block('before_table');
         $after  = $this->block('after_table');
 
@@ -196,7 +292,7 @@ HTML;
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2><?= esc(\$title ?? '{$title}') ?></h2>
-    <a href="/{$routeBase}/add" class="btn btn-primary">Add New</a>
+    {$addButton}
 </div>
 {$searchForm}
 {$before}
@@ -205,18 +301,12 @@ HTML;
     <table class="table table-bordered table-hover datatable">
         <thead class="table-dark">
             <tr>
-{$headers}                <th>Actions</th>
-            </tr>
+{$headers}{$headerCell}            </tr>
         </thead>
         <tbody>
             <?php foreach (\$rows as \$row): ?>
             <tr>
-{$cells}                <td>
-                    <a href="/{$routeBase}/view/<?= \$row['{$this->detectPrimaryKey($schema)}'] ?>" class="btn btn-sm btn-info">View</a>
-                    <a href="/{$routeBase}/edit/<?= \$row['{$this->detectPrimaryKey($schema)}'] ?>" class="btn btn-sm btn-warning">Edit</a>
-                    <a href="/{$routeBase}/delete/<?= \$row['{$this->detectPrimaryKey($schema)}'] ?>" class="btn btn-sm btn-danger"
-                       onclick="return confirm('Delete this record?')">Delete</a>
-                </td>
+{$cells}{$actionCell}
             </tr>
             <?php endforeach; ?>
         </tbody>
@@ -231,15 +321,20 @@ HTML;
 PHP;
     }
 
+    /**
+     * @param  array<string> $pages
+     */
     private function buildForm(
         string $table,
         array $schema,
         array $fields,
         string $title,
         string $mode,
-        string $primaryKey
+        string $primaryKey,
+        array $pages
     ): string {
-        $routeBase = strtolower($table);
+        $routeBase    = strtolower($table);
+        $listPage     = in_array('list', $pages, true);
         $fieldsMarkup = '';
 
         foreach ($schema as $col => $meta) {
@@ -247,7 +342,12 @@ PHP;
                 continue;
             }
 
-            $label    = $this->label($fields, $col);
+            // Timestamp columns are maintained by the model, not by forms.
+            if (in_array($col, ['created_at', 'updated_at'], true)) {
+                continue;
+            }
+
+            $label    = $this->htmlLabel($fields, $col);
             $type     = $this->inputType($fields, $col);
             $required = $this->isRequired($fields, $schema, $col) ? ' required' : '';
             $value    = $mode === 'edit'
@@ -276,6 +376,10 @@ HTML;
         $before = $this->block('before_form');
         $after  = $this->block('after_form');
 
+        $cancel = $listPage
+            ? "    <a href=\"/{$routeBase}\" class=\"btn btn-secondary\">Cancel</a>"
+            : '';
+
         return <<<PHP
 <?= \$this->extend('layouts/main') ?>
 <?= \$this->section('content') ?>
@@ -289,7 +393,7 @@ HTML;
     {$fieldsMarkup}
 
     <button type="submit" class="btn btn-success">Save</button>
-    <a href="/{$routeBase}" class="btn btn-secondary">Cancel</a>
+{$cancel}
 </form>
 
 {$after}
@@ -298,24 +402,43 @@ HTML;
 PHP;
     }
 
+    /**
+     * @param  array<string> $pages
+     */
     private function buildViewPage(
         string $table,
         array $schema,
         array $fields,
         string $title,
-        string $primaryKey
+        string $primaryKey,
+        array $pages
     ): string {
         $routeBase = strtolower($table);
+        $listPage  = in_array('list', $pages, true);
+        $editPage  = in_array('edit', $pages, true);
         $rows      = '';
 
         foreach ($schema as $col => $meta) {
+            $label = $this->htmlLabel($fields, $col);
+
             $rows .= <<<HTML
 
     <tr>
-        <th>{$this->label($fields, $col)}</th>
+        <th>{$label}</th>
         <td><?= esc(\$row['{$col}'] ?? '') ?></td>
     </tr>
 HTML;
+        }
+
+        $actions = '';
+
+        if ($editPage) {
+            $actions .= "<a href=\"/{$routeBase}/edit/<?= \$row['{$primaryKey}'] ?>\" class=\"btn btn-warning\">Edit</a>";
+        }
+
+        if ($listPage) {
+            $actions .= ($actions !== '' ? "\n" : '')
+                . "<a href=\"/{$routeBase}\" class=\"btn btn-secondary\">Back</a>";
         }
 
         $before = $this->block('before_detail');
@@ -334,8 +457,7 @@ HTML;
     </tbody>
 </table>
 
-<a href="/{$routeBase}/edit/<?= \$row['{$primaryKey}'] ?>" class="btn btn-warning">Edit</a>
-<a href="/{$routeBase}" class="btn btn-secondary">Back</a>
+{$actions}
 
 {$after}
 
