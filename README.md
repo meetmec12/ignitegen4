@@ -61,8 +61,18 @@ php spark migrate --all
 # 7. Create the first Shield user
 php spark shield:user create
 
-# 8. Point your web server document root to: public/
+# 8. Open the app in your browser: http://localhost/ignitegen4/
 ```
+
+No web server document root change is needed for XAMPP/htdocs-style
+hosting: the repository-root `.htaccess` turns directory listings off,
+hard-denies direct web access to `.env`, `app/`, `vendor/`, the
+`ignitegen/` module sources, and other framework files, and transparently
+forwards every remaining request into `public/` — so the application (and
+the IgniteGen UI at `/ignitegen`) answers at `http://localhost/<folder>/`
+without typing `/public`. Production servers should still point the
+virtual host's document root at `public/` and set `app.baseURL` in `.env`
+to that URL.
 
 Shield ships pre-configured in this repository: `app/Config/Auth.php`,
 `AuthGroups.php`, and `AuthToken.php` are tracked, and the Shield helper,

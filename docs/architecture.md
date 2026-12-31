@@ -60,7 +60,7 @@ ignitegen4/
 
 ## Request Lifecycle
 
-1. All HTTP requests enter through `public/index.php`.
+1. All HTTP requests enter through `public/index.php`. When the repository folder is hosted inside Apache's document root (htdocs-style subfolder hosting), the root `.htaccess` denies direct access to framework files and forwards requests into `public/index.php`, so the front controller is reached without a `/public` URL prefix.
 2. CI4 router matches the URI.
 3. If the route is under `/ignitegen`, the `ignitegen_auth` filter verifies the admin key.
 4. Routes for generated pages come from `app/Config/Routes-Generated.php` and are protected by Shield's `session` filter unless a table opts out.

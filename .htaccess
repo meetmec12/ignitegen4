@@ -1,0 +1,35 @@
+# IgniteGen 4 — repository-root .htaccess for htdocs/subfolder hosting.
+#
+# When the repo folder is dropped into Apache's document root (e.g.
+# C:\xampp\htdocs\ignitegen), this file keeps the deployment safe and clean:
+# directory indexes are off, direct web access to framework and module files
+# is hard-denied, and every remaining request is transparently forwarded
+# into public/ so the CI4 front controller answers without a /public prefix.
+# Requests aimed directly at .../public/ keep using public/.htaccess.
+
+Options -Indexes
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ---- Hard-deny: dotfiles (.env, .env.*, .git/, .htaccess itself) ----
+    RewriteRule (^|/)\. - [F]
+
+    # ---- Hard-deny: application, module, and tooling directories ----
+    RewriteRule ^(app|writable|vendor|tests|docs|generated|node_modules|resources)(/|$) - [F]
+
+    # ---- Hard-deny: ignitegen module sources -------------------------
+    # Matched against the module's code subfolders only, so the CI4 route
+    # /ignitegen (the web UI) still reaches the front controller.
+    RewriteRule ^ignitegen/(Config|Controllers|Filters|Libraries|Models|Views)(/|$) - [F]
+
+    # ---- Hard-deny: build and CLI metadata at the repo root -----------
+    RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml\.dist|spark|texta\.txt)$ - [F]
+
+    # ---- Forward everything else into public/ --------------------------
+    # Direct requests for .../public/ are left untouched so public/.htaccess
+    # keeps handling them (asset files served as-is, the rest via index.php).
+    RewriteCond %{REQUEST_URI} !^.*/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
