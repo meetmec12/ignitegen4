@@ -45,3 +45,5 @@ texta.txt
 .phpunit.result.cache
 # IgniteGen runtime UI state
 /writable/ignitegen_config.json
+# Local agent task reports
+/.agents/
