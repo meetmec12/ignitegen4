@@ -1,0 +1,8 @@
+# Deny direct execution of any PHP scripts inside the assets directory.
+# Static files only (css/js/img/fonts) are served from here.
+<FilesMatch "\.(?i:php|phtml|phar|cgi|pl)$">
+    Require all denied
+</FilesMatch>
+
+# Never allow directory listings for assets.
+Options -Indexes
