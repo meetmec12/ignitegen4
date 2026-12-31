@@ -18,6 +18,16 @@ use IgniteGen\Config\IgniteGen as IgniteGenConfig;
  */
 class CodeGenerator
 {
+    /**
+     * Marker comment shipped inside generated mail notification blocks.
+     *
+     * While the marker line is present, the block is treated as
+     * machine-owned: regeneration rewrites it from the saved mail settings.
+     * Removing the line hands the block to the developer, and from then on
+     * the block is preserved verbatim like any other custom block.
+     */
+    public const MACHINE_BLOCK_MARKER = '// Machine-generated mail notification — remove this line to take ownership of this block.';
+
     protected IgniteGenConfig $config;
     protected string $appPath;
 
@@ -176,6 +186,10 @@ class CodeGenerator
         foreach ($blocks as $label => $block) {
             $label = trim((string) $label);
 
+            if ($this->isMachineOwnedBlock($label, $block)) {
+                continue;
+            }
+
             if (! $this->blockHasUserCode($block)) {
                 continue;
             }
@@ -234,6 +248,16 @@ class CodeGenerator
         }
 
         return $content;
+    }
+
+    /**
+     * Whether a preserved block is still machine-owned and should be
+     * regenerated from the saved settings instead of carried over.
+     */
+    private function isMachineOwnedBlock(string $label, string $block): bool
+    {
+        return in_array($label, $this->config->machineOwnedBlocks, true)
+            && str_contains($block, self::MACHINE_BLOCK_MARKER);
     }
 
     /**

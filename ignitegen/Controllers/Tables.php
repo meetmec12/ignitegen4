@@ -19,6 +19,14 @@ class Tables extends Controller
 
     private const ALLOWED_INPUT_TYPES = ['text', 'number', 'email', 'textarea', 'select', 'date', 'file'];
 
+    private const DEFAULT_MAIL_SUBJECT_ADD = 'Record added: {table} #{id}';
+
+    private const DEFAULT_MAIL_SUBJECT_EDIT = 'Record updated: {table} #{id}';
+
+    private const MAX_MAIL_SUBJECT_LENGTH = 120;
+
+    private const MAX_MAIL_RECIPIENTS_LENGTH = 500;
+
     /**
      * Strip CR/LF and other control characters, then trim.
      */
@@ -160,10 +168,20 @@ class Tables extends Controller
             ];
         }
 
+        $mail = $this->buildMailConfig();
+
+        if (is_string($mail)) {
+            return redirect()
+                ->to('/ignitegen/tables/' . $table)
+                ->withInput()
+                ->with('error', $mail);
+        }
+
         $config = [
             'pages'         => $pages,
             'fields'        => $fields,
             'requireLogin'  => (bool) $this->request->getPost('requireLogin'),
+            'mail'          => $mail,
         ];
 
         ConfigStore::set('tables.' . $table, $config);
@@ -174,5 +192,75 @@ class Tables extends Controller
         return redirect()
             ->to('/ignitegen/tables')
             ->with('success', 'Configuration for "' . $table . '" saved.');
+    }
+
+    /**
+     * Read and validate the mail notification settings of the posted form.
+     *
+     * Returns the normalized mail config array, or an error message string
+     * when the posted values are invalid.
+     *
+     * @return array<string, mixed>|string
+     */
+    private function buildMailConfig(): array|string
+    {
+        $enabled = $this->request->getPost('mail_enabled') !== null;
+
+        $recipientsRaw = $this->sanitizeValue((string) $this->request->getPost('mail_recipients'));
+
+        if (strlen($recipientsRaw) > self::MAX_MAIL_RECIPIENTS_LENGTH) {
+            return 'The mail recipients list is too long.';
+        }
+
+        $recipients = [];
+
+        foreach (explode(',', $recipientsRaw) as $entry) {
+            $entry = trim($entry);
+
+            if ($entry === '' || in_array($entry, $recipients, true)) {
+                continue;
+            }
+
+            if (strcasecmp($entry, 'admin') !== 0 && ! $this->isValidEmail($entry)) {
+                return 'Invalid recipient address "' . $entry . '".';
+            }
+
+            $recipients[] = $entry;
+        }
+
+        if ($enabled && $recipients === []) {
+            return 'Add at least one recipient (email address or "admin") to enable mail notifications.';
+        }
+
+        $subjectAdd  = $this->sanitizeValue((string) $this->request->getPost('mail_subject_add'));
+        $subjectEdit = $this->sanitizeValue((string) $this->request->getPost('mail_subject_edit'));
+
+        foreach (['add' => $subjectAdd, 'edit' => $subjectEdit] as $kind => $subject) {
+            if (strlen($subject) > self::MAX_MAIL_SUBJECT_LENGTH) {
+                return 'The mail subject template for ' . $kind . ' is too long.';
+            }
+        }
+
+        return [
+            'enabled'       => (bool) $enabled,
+            'recipients'    => implode(', ', $recipients),
+            'notify_on_add'  => $this->request->getPost('mail_notify_add') !== null,
+            'notify_on_edit' => $this->request->getPost('mail_notify_edit') !== null,
+            'subject_add'  => $subjectAdd !== '' ? $subjectAdd : self::DEFAULT_MAIL_SUBJECT_ADD,
+            'subject_edit' => $subjectEdit !== '' ? $subjectEdit : self::DEFAULT_MAIL_SUBJECT_EDIT,
+        ];
+    }
+
+    /**
+     * Validate a single email address with the CodeIgniter valid_email rule.
+     */
+    private function isValidEmail(string $address): bool
+    {
+        $validation = service('validation');
+        $validation->reset();
+
+        $validation->setRules(['address' => 'valid_email']);
+
+        return $validation->run(['address' => $address]);
     }
 }

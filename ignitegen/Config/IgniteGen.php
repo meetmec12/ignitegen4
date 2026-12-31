@@ -49,6 +49,15 @@ class IgniteGen extends BaseConfig
     public string $authFilterAlias = 'session';
 
     /**
+     * Custom code block labels that the generator rewrites from the saved
+     * per-table settings while their machine marker line is intact.
+     */
+    public array $machineOwnedBlocks = [
+        'after_add_success_mail',
+        'after_edit_success_mail',
+    ];
+
+    /**
      * Custom code protection tags.
      * Code between these markers is preserved during regeneration.
      */

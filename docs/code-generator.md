@@ -59,6 +59,23 @@ Field configuration saved in the Tables screen overrides the schema-derived valu
 
 Field input types also drive the generated form controls (`text`, `number`, `email`, `textarea`, `select`, `date`, `file`), searchable fields become filters on the generated list page, and labels are stored markup-free (the Tables screen strips characters outside a plain-text repertoire) and HTML-escaped again when they are written into generated view markup.
 
+## Mail Notifications
+
+Each table can send a notification after a successful add or edit. Nothing is sent unless the table's **Send a mail notification** checkbox is checked in the Tables screen, and a message only goes out after the record has actually been saved.
+
+Per-table settings (stored with the rest of the table configuration):
+
+- **Enabled** — master switch; unchecked means the generated controller contains no mail code at all.
+- **Notify on add / Notify on edit** — independent toggles, both on by default when notifications are enabled.
+- **Recipients** — comma-separated email addresses, plus the token `admin` for the default recipient.
+- **Subject templates** — plain-text templates for the add and edit notifications, defaulting to `Record added: {table} #{id}` and `Record updated: {table} #{id}`. The placeholders `{table}` and `{id}` are substituted at send time.
+
+The `admin` token resolves to `mail.adminAddr` from `.env`, falling back to `mail.fromAddr`. When neither key is set, the notification for that recipient is skipped and a warning is logged; nothing crashes. Recipient addresses are validated with `FILTER_VALIDATE_EMAIL` before sending, and invalid entries are skipped rather than failing the request.
+
+Failure behavior: mail sending happens after the save inside the generated controller, wrapped in `try`/`catch`. A failed send is logged with `service('log')->error(...)` including the Mailer error message; the saved record stays saved and the user sees the normal success redirect. The message body contains only the table name and the record ID — never field values — so record data cannot leak into email.
+
+The generated mail code lives in dedicated custom blocks, `after_add_success_mail` and `after_edit_success_mail`, placed right after the existing `after_add_success` / `after_edit_success` hooks. While the block still contains its machine marker line (`// Machine-generated mail notification — remove this line to take ownership of this block.`), regeneration rewrites the block from your saved settings, so recipient or subject changes propagate on the next run. Remove that marker line and the block becomes yours: it is then preserved verbatim across every regeneration, exactly like the other custom blocks (remember to add the `use IgniteGen\Libraries\Mail\Mailer;` import yourself if you keep using the wrapper). PHPMailer remains the transport; the wrapper is `IgniteGen\Libraries\Mail\Mailer`.
+
 ## Custom Code Blocks
 
 Add your code inside named blocks. The name after the colon must be unique within the file:
@@ -78,6 +95,8 @@ Blocks shipped in the generated templates are restored into the freshly generate
 ```
 
 The generated routes file carries one block, `custom_routes`; any `$routes->…` calls placed inside it survive every regeneration.
+
+`tests/MailGenerationTest.php` covers per-table mail notification emission: mail code appears only when enabled, the add/edit blocks follow their notify flags, the emitted block contains the try/catch with logging, and a developer-modified mail block survives regeneration.
 
 ## Running the Generator
 

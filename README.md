@@ -14,7 +14,7 @@ IgniteGen 4 reads your MySQL database schema and generates a complete CI4 applic
 - **Schema-derived validation** — model rules (required, max_length, integer/decimal, email/date) come from MySQL metadata, overridable per field in the UI
 - **Custom code protection** — `// BEGIN CUSTOM` / `// END CUSTOM` blocks survive every regeneration
 - **Multiple Bootstrap 5 themes** — default, dark, and minimal; add your own with two SCSS files
-- **PHPMailer integration** — SMTP email on add/edit events, configured via `.env`
+- **PHPMailer integration** — SMTP email, with per-table add/edit notification toggles and subject templates in the UI
 - **CI4 Shield authentication** — official CI4 auth library for the generated app and the UI
 - **MySQL support** — full schema introspection including foreign keys
 
@@ -127,7 +127,12 @@ mail.port     = 587
 mail.username = user@example.com
 mail.password = secret
 mail.encryption = tls
+mail.adminAddr = admin@example.com
 ```
+
+`mail.adminAddr` (falling back to `mail.fromAddr`) is the default recipient used by the `admin` token.
+
+Per-table notifications are configured in the **Tables** screen: enable **Send a mail notification**, choose the **Notify on add** / **Notify on edit** toggles, enter recipients (email addresses or `admin`), and optionally set the subject templates with the `{table}` and `{id}` placeholders. A notification is sent only for tables with notifications enabled and only after the record has been saved successfully; a failed send is logged and never breaks the save.
 
 Use the mailer in a controller or model event:
 

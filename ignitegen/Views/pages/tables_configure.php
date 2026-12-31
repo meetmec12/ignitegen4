@@ -42,6 +42,92 @@
         </div>
     </div>
 
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">Mail Notifications</div>
+        <div class="card-body">
+            <?php
+                $mail        = is_array($config['mail'] ?? null) ? $config['mail'] : [];
+                $mailEnabled = (bool) ($mail['enabled'] ?? false);
+
+                $recipients = old(
+                    'mail_recipients',
+                    (string) ($mail['recipients'] ?? '')
+                );
+
+                $notifyAdd = array_key_exists('notify_on_add', $mail)
+                    ? (bool) $mail['notify_on_add']
+                    : true;
+                $notifyEdit = array_key_exists('notify_on_edit', $mail)
+                    ? (bool) $mail['notify_on_edit']
+                    : true;
+
+                $subjectAdd  = old(
+                    'mail_subject_add',
+                    (string) ($mail['subject_add'] ?? 'Record added: {table} #{id}')
+                );
+                $subjectEdit = old(
+                    'mail_subject_edit',
+                    (string) ($mail['subject_edit'] ?? 'Record updated: {table} #{id}')
+                );
+            ?>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox"
+                       name="mail_enabled" value="1" id="mail_enabled"
+                       <?= $mailEnabled ? 'checked' : '' ?>>
+                <label class="form-check-label" for="mail_enabled">
+                    Send a mail notification for this table after a successful add or edit
+                </label>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox"
+                               name="mail_notify_add" value="1" id="mail_notify_add"
+                               <?= $notifyAdd ? 'checked' : '' ?>>
+                        <label class="form-check-label" for="mail_notify_add">
+                            Notify on add
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox"
+                               name="mail_notify_edit" value="1" id="mail_notify_edit"
+                               <?= $notifyEdit ? 'checked' : '' ?>>
+                        <label class="form-check-label" for="mail_notify_edit">
+                            Notify on edit
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="mail_recipients">Recipients</label>
+                <input type="text" class="form-control" id="mail_recipients"
+                       name="mail_recipients" value="<?= esc($recipients) ?>"
+                       placeholder="admin, someone@example.com">
+                <div class="form-text">
+                    Comma-separated email addresses. Use the token
+                    <code>admin</code> to notify the default recipient configured as
+                    <code>mail.adminAddr</code> in <code>.env</code>.
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="mail_subject_add">Subject template — add</label>
+                    <input type="text" class="form-control" id="mail_subject_add"
+                           name="mail_subject_add" value="<?= esc($subjectAdd) ?>">
+                    <div class="form-text">Placeholders: <code>{table}</code>, <code>{id}</code></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="mail_subject_edit">Subject template — edit</label>
+                    <input type="text" class="form-control" id="mail_subject_edit"
+                           name="mail_subject_edit" value="<?= esc($subjectEdit) ?>">
+                    <div class="form-text">Placeholders: <code>{table}</code>, <code>{id}</code></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <?php
         // Attempt to read columns from DB.
         $columns      = [];

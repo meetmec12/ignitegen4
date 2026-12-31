@@ -91,6 +91,8 @@ class Generator extends Controller
 
             $fields = isset($stored['fields']) && is_array($stored['fields']) ? $stored['fields'] : [];
 
+            $mail = isset($stored['mail']) && is_array($stored['mail']) ? $stored['mail'] : [];
+
             $requireLogin = array_key_exists('requireLogin', $stored)
                 ? (bool) $stored['requireLogin']
                 : true;
@@ -100,6 +102,7 @@ class Generator extends Controller
                 'fields'        => $fields,
                 'theme'        => $theme,
                 'require_login' => $requireLogin,
+                'mail'         => $mail,
             ];
 
             $files   = $gen->generate($table, $schema, $options);
