@@ -11,7 +11,10 @@ IgniteGen 4 uses Bootstrap 5 and SCSS for theming. Each theme is a folder under 
 
 ## Switching Themes
 
-Edit `resources/scss/app.scss` and change the import path:
+There are two places a theme is selected, and they serve different layers:
+
+1. **Generated pages.** The theme chosen in the IgniteGen UI (stored in `writable/ignitegen_config.json`) is emitted by the generator as a `data-theme="<theme>"` attribute on the `<html>` tag of `app/Views/layouts/main.php`. Regenerating after changing the theme updates that attribute; custom blocks in the layout are preserved as usual.
+2. **SCSS build.** The SCSS entry `resources/scss/app.scss` still imports the theme folder explicitly. To compile a different Bootstrap 5 variant, edit the import path and rebuild:
 
 ```scss
 // Default theme
@@ -29,6 +32,12 @@ Then rebuild assets:
 ```bash
 npm run build
 ```
+
+What the theme setting currently does, precisely:
+
+- It is stored per project and applied on every generation run.
+- It writes the `data-theme` attribute into the generated layout, which stylesheets and JavaScript can target.
+- It does **not** rewrite `resources/scss/app.scss` or trigger a build; the SCSS import switch is manual, as shown above.
 
 ## Adding a New Theme
 

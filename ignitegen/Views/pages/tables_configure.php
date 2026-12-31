@@ -26,6 +26,22 @@
         </div>
     </div>
 
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">Access Control</div>
+        <div class="card-body">
+            <div class="form-check">
+                <?php $requireLogin = array_key_exists('requireLogin', $config) ? (bool) $config['requireLogin'] : true; ?>
+                <input class="form-check-input" type="checkbox"
+                       name="requireLogin" value="1" id="requireLogin"
+                       <?= $requireLogin ? 'checked' : '' ?>>
+                <label class="form-check-label" for="requireLogin">
+                    Require login for the generated pages of this table
+                    (applies the CodeIgniter Shield <code>session</code> filter)
+                </label>
+            </div>
+        </div>
+    </div>
+
     <?php
         // Attempt to read columns from DB.
         $columns      = [];

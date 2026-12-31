@@ -25,10 +25,28 @@ class IgniteGen extends BaseConfig
     public string $adminKey = '';
 
     /**
-     * Directory where generated application files are written.
-     * Relative to the project root.
+     * Where generated application files are written.
+     *
+     * 'app' (default) writes straight into the live application:
+     * app/Models/, app/Controllers/, app/Views/<table>/,
+     * app/Database/Migrations/ and app/Config/Routes-Generated.php.
+     *
+     * Any other value is treated as a folder relative to the project root,
+     * and generation exports a full application skeleton under <path>/app/.
      */
-    public string $outputPath = 'generated';
+    public string $outputPath = 'app';
+
+    /**
+     * File (inside the application namespace root) that receives the
+     * generated route definitions. Loaded from app/Config/Routes.php.
+     */
+    public string $generatedRoutesFile = 'Config/Routes-Generated.php';
+
+    /**
+     * Filter alias applied to generated route groups when a table is
+     * configured to require login. CodeIgniter Shield registers this alias.
+     */
+    public string $authFilterAlias = 'session';
 
     /**
      * Custom code protection tags.

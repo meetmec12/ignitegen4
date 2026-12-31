@@ -9,7 +9,9 @@ IgniteGen 4 reads your MySQL database schema and generates a complete CI4 applic
 ## Features
 
 - **Web-based generator UI** — configure, preview, and generate directly in your browser at `/ignitegen`
-- **CRUD generation** — List, Add, Edit, View pages per table, with clean Bootstrap 5 markup
+- **CRUD generation into the live app** — List, Add, Edit, View pages per table, written to `app/` with clean Bootstrap 5 markup
+- **Route registration & Shield auth** — generated routes live in `app/Config/Routes-Generated.php` and are protected by Shield's `session` filter unless a table opts out
+- **Schema-derived validation** — model rules (required, max_length, integer/decimal, email/date) come from MySQL metadata, overridable per field in the UI
 - **Custom code protection** — `// BEGIN CUSTOM` / `// END CUSTOM` blocks survive every regeneration
 - **Multiple Bootstrap 5 themes** — default, dark, and minimal; add your own with two SCSS files
 - **PHPMailer integration** — SMTP email on add/edit events, configured via `.env`
@@ -64,8 +66,26 @@ php spark migrate
 
 1. Open `http://yourapp.com/ignitegen` in your browser.
 2. Enter your admin key (set in `.env` as `ignitegen.adminKey`).
-3. Go to **Generate**, select your tables and page types, and click **Generate**.
-4. Files are written to the `generated/` directory.
+3. Configure tables in **Tables**: which pages to generate, field labels, input types, required and searchable fields, and whether generated pages require login.
+4. Go to **Generate**, select your tables and page types, and click **Generate**.
+
+Files are written straight into the live application:
+
+| Artifact | Destination |
+|---|---|
+| Models | `app/Models/<Table>Model.php` |
+| Controllers | `app/Controllers/<Table>Controller.php` |
+| Views | `app/Views/<table>/` and `app/Views/layouts/main.php` |
+| Migrations | `app/Database/Migrations/` |
+| Routes | `app/Config/Routes-Generated.php` |
+
+Generated classes use the `App\Models` / `App\Controllers` namespaces and are live immediately. The routes file holds one group per table from the most recent run and applies Shield's `session` filter to each group unless login was disabled for that table; regenerate to refresh it. Set `ignitegen.outputPath` to another folder to export a standalone application skeleton under `<folder>/app/` instead.
+
+Run the generator test suite with:
+
+```bash
+vendor/bin/phpunit
+```
 
 ---
 

@@ -41,3 +41,7 @@ Thumbs.db
 poll2023ward/
 pollparrotapp2023ward.pmp
 texta.txt
+# PHPUnit
+.phpunit.result.cache
+# IgniteGen runtime UI state
+/writable/ignitegen_config.json

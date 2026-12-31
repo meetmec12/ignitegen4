@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="default">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title ?? 'IgniteGen 4') ?></title>
     <link rel="stylesheet" href="/assets/css/app.css">
-    <?= $this->renderSection('head') ?>
+    <?php // BEGIN CUSTOM:layout_head ?>
+<?php // END CUSTOM ?>
 </head>
 <body>
 
@@ -17,6 +18,8 @@
         </button>
         <div class="collapse navbar-collapse" id="navMain">
             <ul class="navbar-nav ms-auto">
+                <?php // BEGIN CUSTOM:layout_nav ?>
+<?php // END CUSTOM ?>
                 <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="/ignitegen">IgniteGen UI</a></li>
             </ul>
@@ -45,6 +48,7 @@
 </div>
 
 <script src="/assets/js/app.js"></script>
-<?= $this->renderSection('scripts') ?>
+<?php // BEGIN CUSTOM:layout_scripts ?>
+<?php // END CUSTOM ?>
 </body>
 </html>

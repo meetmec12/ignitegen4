@@ -142,8 +142,9 @@ class Tables extends Controller
         }
 
         $config = [
-            'pages'  => $pages,
-            'fields' => $fields,
+            'pages'         => $pages,
+            'fields'        => $fields,
+            'requireLogin'  => (bool) $this->request->getPost('requireLogin'),
         ];
 
         ConfigStore::set('tables.' . $table, $config);

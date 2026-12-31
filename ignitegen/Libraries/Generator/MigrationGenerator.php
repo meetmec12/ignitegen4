@@ -13,12 +13,12 @@ use IgniteGen\Config\IgniteGen as IgniteGenConfig;
 class MigrationGenerator
 {
     protected IgniteGenConfig $config;
-    protected string $outputPath;
+    protected string $appPath;
 
-    public function __construct(IgniteGenConfig $config, string $outputPath)
+    public function __construct(IgniteGenConfig $config, string $appPath)
     {
-        $this->config     = $config;
-        $this->outputPath = $outputPath;
+        $this->config  = $config;
+        $this->appPath = $appPath;
     }
 
     /**
@@ -32,7 +32,7 @@ class MigrationGenerator
         $className = 'Create' . $this->toStudlyCase($table) . 'Table';
         $timestamp = date('Y-m-d-His');
         $fileName  = $timestamp . '_' . $className . '.php';
-        $filePath  = $this->outputPath . '/app/Database/Migrations/' . $fileName;
+        $filePath  = $this->appPath . '/Database/Migrations/' . $fileName;
 
         $fields    = $this->buildFields($schema);
         $content   = $this->buildContent($className, $table, $fields);
