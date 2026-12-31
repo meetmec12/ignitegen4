@@ -16,20 +16,50 @@ class Project extends Controller
     // BEGIN CUSTOM:project_properties
     // END CUSTOM:project_properties
 
+    /**
+     * Strip CR/LF and other control characters so a value can never
+     * inject additional .env lines, then trim surrounding whitespace.
+     */
+    private function sanitizeValue(?string $value): string
+    {
+        $value = (string) ($value ?? '');
+
+        $value = preg_replace('/[\x00-\x1F\x7F]/u', '', $value) ?? '';
+
+        return trim($value);
+    }
+
+    private function validationRules(): array
+    {
+        return [
+            'host'     => ['label' => 'Host', 'rules' => 'required|string|max_length[255]'],
+            'database' => ['label' => 'Database', 'rules' => 'required|string|max_length[64]'],
+            'username' => ['label' => 'Username', 'rules' => 'required|string|max_length[96]'],
+            'port'     => ['label' => 'Port', 'rules' => 'required|integer|greater_than[0]|less_than[65536]'],
+        ];
+    }
+
     public function index(): string
     {
-        return view('ignitegen/Views/pages/project', [
+        return view('IgniteGen\Views\pages\project', [
             'title' => 'Database Connection',
         ]);
     }
 
     public function save(): \CodeIgniter\HTTP\RedirectResponse
     {
-        $host     = $this->request->getPost('host')     ?? 'localhost';
-        $database = $this->request->getPost('database') ?? '';
-        $username = $this->request->getPost('username') ?? '';
-        $password = $this->request->getPost('password') ?? '';
-        $port     = $this->request->getPost('port')     ?? '3306';
+        $host     = $this->sanitizeValue($this->request->getPost('host'));
+        $database = $this->sanitizeValue($this->request->getPost('database'));
+        $username = $this->sanitizeValue($this->request->getPost('username'));
+        $password = $this->sanitizeValue($this->request->getPost('password'));
+        $port     = $this->sanitizeValue($this->request->getPost('port'));
+
+        if (! $this->validate($this->validationRules())) {
+            return redirect()
+                ->to('/ignitegen/project')
+                ->withInput()
+                ->with('error', implode(' ', $this->validator->getErrors()));
+        }
 
         $envPath = ROOTPATH . '.env';
 
@@ -38,30 +68,49 @@ class Project extends Controller
             : [];
 
         $settings = [
-            'db.default.hostname' => $host,
-            'db.default.database' => $database,
-            'db.default.username' => $username,
-            'db.default.password' => $password,
-            'db.default.port'     => $port,
+            'database.default.hostname' => $host,
+            'database.default.database' => $database,
+            'database.default.username' => $username,
+            'database.default.password' => $password,
+            'database.default.DBDriver' => 'MySQLi',
+            'database.default.port'     => $port,
         ];
 
-        // Replace or append each setting.
+        // Replace, preserve, or append each setting. DBPrefix is kept as-is
+        // when it is already present because the form does not manage it.
         foreach ($settings as $key => $value) {
             $found = false;
+
             foreach ($lines as $i => $line) {
                 if (str_starts_with(ltrim($line), $key . '=') ||
                     str_starts_with(ltrim($line), '# ' . $key . '=')) {
                     $lines[$i] = $key . '=' . $value;
-                    $found = true;
+                    $found     = true;
                     break;
                 }
             }
+
             if (! $found) {
                 $lines[] = $key . '=' . $value;
             }
         }
 
-        file_put_contents($envPath, implode(PHP_EOL, $lines) . PHP_EOL);
+        // Atomic write: temp file in the same directory, then rename.
+        $tempPath = $envPath . '.tmp';
+
+        if (@file_put_contents($tempPath, implode(PHP_EOL, $lines) . PHP_EOL) === false) {
+            return redirect()
+                ->to('/ignitegen/project')
+                ->with('error', 'Could not write the environment file.');
+        }
+
+        if (! @rename($tempPath, $envPath)) {
+            @unlink($tempPath);
+
+            return redirect()
+                ->to('/ignitegen/project')
+                ->with('error', 'Could not update the environment file.');
+        }
 
         // BEGIN CUSTOM:project_save_after
         // END CUSTOM:project_save_after
@@ -73,11 +122,24 @@ class Project extends Controller
 
     public function testConnection(): \CodeIgniter\HTTP\ResponseInterface
     {
-        $host     = $this->request->getPost('host')     ?? 'localhost';
-        $database = $this->request->getPost('database') ?? '';
-        $username = $this->request->getPost('username') ?? '';
-        $password = $this->request->getPost('password') ?? '';
-        $port     = (int) ($this->request->getPost('port') ?? 3306);
+        $host     = $this->sanitizeValue($this->request->getPost('host'));
+        $database = $this->sanitizeValue($this->request->getPost('database'));
+        $username = $this->sanitizeValue($this->request->getPost('username'));
+        $password = (string) ($this->request->getPost('password') ?? '');
+        $password = trim(preg_replace('/[\r\n\x00-\x1F\x7F]/u', '', $password) ?? '');
+        $port     = $this->sanitizeValue($this->request->getPost('port'));
+
+        $validated = $this->validate($this->validationRules());
+
+        if (! $validated) {
+            return $this->response
+                ->setStatusCode(422)
+                ->setContentType('application/json')
+                ->setJSON([
+                    'success' => false,
+                    'message' => implode(' ', $this->validator->getErrors()),
+                ]);
+        }
 
         // BEGIN CUSTOM:project_test_before
         // END CUSTOM:project_test_before
@@ -86,7 +148,7 @@ class Project extends Controller
             $dsn = sprintf(
                 'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
                 $host,
-                $port,
+                (int) $port,
                 $database
             );
 
@@ -101,7 +163,7 @@ class Project extends Controller
         } catch (\PDOException $e) {
             return $this->response
                 ->setContentType('application/json')
-                ->setJSON(['success' => false, 'message' => $e->getMessage()]);
+                ->setJSON(['success' => false, 'message' => 'Connection failed: ' . $e->getMessage()]);
         }
     }
 }

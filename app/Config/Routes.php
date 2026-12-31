@@ -8,13 +8,14 @@ use CodeIgniter\Router\RouteCollection;
 
 // --------------------------------------------------------------------
 // Application routes
-// Add your application routes here.
 // --------------------------------------------------------------------
 
 $routes->get('/', 'Home::index');
 
 // --------------------------------------------------------------------
 // IgniteGen web UI routes
-// Protected by the IgniteGenAuth filter defined in ignitegen/Config/Routes.php.
+// Registered by the IgniteGen module; all UI routes are protected by
+// the ignitegen_auth filter (see ignitegen/Filters/AuthFilter.php).
 // --------------------------------------------------------------------
-// These are auto-loaded by IgniteGen's service provider.
+
+require ROOTPATH . 'ignitegen/Config/Routes.php';

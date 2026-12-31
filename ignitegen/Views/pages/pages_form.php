@@ -1,7 +1,7 @@
 <?= $this->extend('IgniteGen\Views\layouts\ignitegen') ?>
 <?= $this->section('content') ?>
 
-<?= view('ignitegen/Views/partials/flash') ?>
+<?= view('IgniteGen\Views\partials\flash') ?>
 
 <?php
     $isEdit    = ($action === 'edit');
@@ -22,14 +22,14 @@
             <div class="mb-3">
                 <label for="name" class="form-label">Page Name <span class="text-danger">*</span></label>
                 <input type="text" class="form-control" id="name" name="name"
-                       value="<?= esc($page['name'] ?? '') ?>" required>
+                       value="<?= esc(old('name', $page['name'] ?? '')) ?>" required>
             </div>
 
             <div class="mb-3">
                 <label for="route" class="form-label">Route <span class="text-danger">*</span></label>
                 <input type="text" class="form-control" id="route" name="route"
                        placeholder="/mypage"
-                       value="<?= esc($page['route'] ?? '') ?>" required>
+                       value="<?= esc(old('route', $page['route'] ?? '')) ?>" required>
             </div>
 
             <div class="mb-3">
@@ -38,13 +38,13 @@
                 </label>
                 <input type="text" class="form-control" id="controller_class"
                        name="controller_class"
-                       value="<?= esc($page['controller_class'] ?? '') ?>" required>
+                       value="<?= esc(old('controller_class', $page['controller_class'] ?? '')) ?>" required>
             </div>
 
             <div class="mb-4">
                 <label for="description" class="form-label">Description</label>
                 <textarea class="form-control" id="description" name="description"
-                          rows="3"><?= esc($page['description'] ?? '') ?></textarea>
+                          rows="3"><?= esc(old('description', $page['description'] ?? '')) ?></textarea>
             </div>
 
             <div class="d-flex gap-2">

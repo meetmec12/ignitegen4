@@ -1,7 +1,7 @@
 <?= $this->extend('IgniteGen\Views\layouts\ignitegen') ?>
 <?= $this->section('content') ?>
 
-<?= view('ignitegen/Views/partials/flash') ?>
+<?= view('IgniteGen\Views\partials\flash') ?>
 
 <div class="mb-3">
     <a href="/ignitegen/pages/create" class="btn btn-primary">New Page</a>

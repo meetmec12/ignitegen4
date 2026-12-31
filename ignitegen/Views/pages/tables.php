@@ -1,7 +1,7 @@
 <?= $this->extend('IgniteGen\Views\layouts\ignitegen') ?>
 <?= $this->section('content') ?>
 
-<?= view('ignitegen/Views/partials/flash') ?>
+<?= view('IgniteGen\Views\partials\flash') ?>
 
 <?php if (empty($tables)): ?>
     <div class="alert alert-warning">

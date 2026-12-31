@@ -25,13 +25,36 @@ class Pages extends Controller
     // Helpers
     // ----------------------------------------------------------------
 
+    /**
+     * Strip CR/LF and other control characters, then trim.
+     */
+    private function sanitizeValue(?string $value): string
+    {
+        $value = preg_replace('/[\x00-\x1F\x7F]/u', '', (string) ($value ?? '')) ?? '';
+
+        return trim($value);
+    }
+
+    private function validationRules(): array
+    {
+        return [
+            'name'             => ['label' => 'Page Name', 'rules' => 'required|string|max_length[128]'],
+            'route'            => ['label' => 'Route', 'rules' => 'required|regex_match[/^[A-Za-z0-9\/\-_]+$/]|max_length[255]'],
+            'controller_class' => ['label' => 'Controller Class Name', 'rules' => 'required|regex_match[/^[A-Za-z_][A-Za-z0-9_]*$/]|max_length[128]'],
+            'description'      => ['label' => 'Description', 'rules' => 'permit_empty|string|max_length[1024]'],
+        ];
+    }
+
+    /**
+     * Malformed or unreadable JSON is treated as an empty page list.
+     */
     private function readPages(): array
     {
         if (! file_exists($this->pagesFile)) {
             return [];
         }
 
-        $json = file_get_contents($this->pagesFile);
+        $json = @file_get_contents($this->pagesFile);
 
         if ($json === false || $json === '') {
             return [];
@@ -42,6 +65,9 @@ class Pages extends Controller
         return is_array($data) ? $data : [];
     }
 
+    /**
+     * Persist pages atomically: temp file in the same directory, then rename.
+     */
     private function writePages(array $pages): void
     {
         $dir = dirname($this->pagesFile);
@@ -50,10 +76,34 @@ class Pages extends Controller
             mkdir($dir, 0755, true);
         }
 
-        file_put_contents(
-            $this->pagesFile,
-            json_encode(array_values($pages), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
-        );
+        $json = json_encode(array_values($pages), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+
+        if ($json === false) {
+            return;
+        }
+
+        $tempPath = $this->pagesFile . '.' . getmypid() . '.tmp';
+
+        if (@file_put_contents($tempPath, $json) === false) {
+            return;
+        }
+
+        if (! @rename($tempPath, $this->pagesFile)) {
+            @unlink($tempPath);
+        }
+    }
+
+    /**
+     * Build the persisted page record from validated POST input.
+     */
+    private function pageFromPost(): array
+    {
+        return [
+            'name'             => $this->sanitizeValue($this->request->getPost('name')),
+            'route'            => $this->sanitizeValue($this->request->getPost('route')),
+            'controller_class' => $this->sanitizeValue($this->request->getPost('controller_class')),
+            'description'      => $this->sanitizeValue($this->request->getPost('description')),
+        ];
     }
 
     // ----------------------------------------------------------------
@@ -62,7 +112,7 @@ class Pages extends Controller
 
     public function index(): string
     {
-        return view('ignitegen/Views/pages/pages', [
+        return view('IgniteGen\Views\pages\pages', [
             'title' => 'Custom Pages',
             'pages' => $this->readPages(),
         ]);
@@ -70,7 +120,7 @@ class Pages extends Controller
 
     public function create(): string
     {
-        return view('ignitegen/Views/pages/pages_form', [
+        return view('IgniteGen\Views\pages\pages_form', [
             'title'  => 'New Custom Page',
             'action' => 'create',
             'page'   => [],
@@ -79,14 +129,16 @@ class Pages extends Controller
 
     public function store(): \CodeIgniter\HTTP\RedirectResponse
     {
+        if (! $this->validate($this->validationRules())) {
+            return redirect()
+                ->to('/ignitegen/pages/create')
+                ->withInput()
+                ->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
         $pages = $this->readPages();
 
-        $pages[] = [
-            'name'             => $this->request->getPost('name')             ?? '',
-            'route'            => $this->request->getPost('route')            ?? '',
-            'controller_class' => $this->request->getPost('controller_class') ?? '',
-            'description'      => $this->request->getPost('description')      ?? '',
-        ];
+        $pages[] = $this->pageFromPost();
 
         $this->writePages($pages);
 
@@ -103,7 +155,7 @@ class Pages extends Controller
         $pages = $this->readPages();
         $page  = $pages[$id] ?? [];
 
-        return view('ignitegen/Views/pages/pages_form', [
+        return view('IgniteGen\Views\pages\pages_form', [
             'title'  => 'Edit Custom Page',
             'action' => 'edit',
             'id'     => $id,
@@ -113,15 +165,17 @@ class Pages extends Controller
 
     public function update(int $id): \CodeIgniter\HTTP\RedirectResponse
     {
+        if (! $this->validate($this->validationRules())) {
+            return redirect()
+                ->to('/ignitegen/pages/edit/' . $id)
+                ->withInput()
+                ->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
         $pages = $this->readPages();
 
         if (isset($pages[$id])) {
-            $pages[$id] = [
-                'name'             => $this->request->getPost('name')             ?? '',
-                'route'            => $this->request->getPost('route')            ?? '',
-                'controller_class' => $this->request->getPost('controller_class') ?? '',
-                'description'      => $this->request->getPost('description')      ?? '',
-            ];
+            $pages[$id] = $this->pageFromPost();
         }
 
         $this->writePages($pages);

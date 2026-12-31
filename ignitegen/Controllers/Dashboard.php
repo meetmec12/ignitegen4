@@ -28,6 +28,6 @@ class Dashboard extends Controller
             'version' => '1.0.0',
         ];
 
-        return view('IgniteGen\Views\dashboard', $data);
+        return view('IgniteGen\Views\pages\dashboard', $data);
     }
 }

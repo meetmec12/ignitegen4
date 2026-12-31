@@ -26,7 +26,7 @@ class Generator extends Controller
             'tables' => $reader->getTables(),
         ];
 
-        return view('IgniteGen\Views\generate', $data);
+        return view('IgniteGen\Views\pages\generate', $data);
     }
 
     public function run(): \CodeIgniter\HTTP\RedirectResponse
@@ -67,6 +67,6 @@ class Generator extends Controller
             'schema' => $table ? $reader->getColumns($table) : [],
         ];
 
-        return view('IgniteGen\Views\preview', $data);
+        return view('IgniteGen\Views\pages\preview', $data);
     }
 }

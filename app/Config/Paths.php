@@ -1,5 +1,7 @@
 <?php
 
+namespace Config;
+
 /*
  * IgniteGen 4 — Path Configuration
  * Tells CodeIgniter where to find the system and application directories.
@@ -9,7 +11,7 @@ class Paths
 {
     /**
      * Path to the CodeIgniter system directory.
-     * When installed via Composer this resolves automatically.
+     * The framework is installed via Composer under vendor/.
      */
     public string $systemDirectory = __DIR__ . '/../../vendor/codeigniter4/framework/system';
 
@@ -22,4 +24,19 @@ class Paths
      * Path to the writable directory for caches, logs, and sessions.
      */
     public string $writableDirectory = __DIR__ . '/../../writable';
+
+    /**
+     * Path to the tests directory.
+     */
+    public string $testsDirectory = __DIR__ . '/../../tests';
+
+    /**
+     * Path to the application view directory.
+     */
+    public string $viewDirectory = __DIR__ . '/../Views';
+
+    /**
+     * Directory holding the .env file (project root).
+     */
+    public string $envDirectory = __DIR__ . '/../../';
 }

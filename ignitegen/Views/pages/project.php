@@ -1,7 +1,7 @@
 <?= $this->extend('IgniteGen\Views\layouts\ignitegen') ?>
 <?= $this->section('content') ?>
 
-<?= view('ignitegen/Views/partials/flash') ?>
+<?= view('IgniteGen\Views\partials\flash') ?>
 
 <div class="card" style="max-width:640px;">
     <div class="card-header fw-semibold">Database Connection</div>
@@ -66,6 +66,7 @@ document.getElementById('btn-test').addEventListener('click', function () {
         username: document.getElementById('username').value,
         password: document.getElementById('password').value,
         port:     document.getElementById('port').value,
+        <?= csrf_token() ?>: '<?= csrf_hash() ?>',
     });
 
     btn.disabled = true;
@@ -74,7 +75,10 @@ document.getElementById('btn-test').addEventListener('click', function () {
 
     fetch('/ignitegen/project/test', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: {
+            'Content-Type':  'application/x-www-form-urlencoded',
+            'X-CSRF-TOKEN':  '<?= csrf_hash() ?>',
+        },
         body:    payload.toString(),
     })
     .then(function (r) { return r.json(); })

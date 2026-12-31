@@ -15,6 +15,29 @@ class Theme extends Controller
     // BEGIN CUSTOM:theme_properties
     // END CUSTOM:theme_properties
 
+    /**
+     * Theme ids the UI itself ships with.
+     */
+    private const BUILT_IN_THEMES = ['default', 'dark', 'flatly', 'cerulean'];
+
+    /**
+     * All theme ids that may be persisted: built-ins plus any extra
+     * ids defined in Config/IgniteGen.php.
+     */
+    private function allowedThemeIds(): array
+    {
+        $ids    = self::BUILT_IN_THEMES;
+        $config = config('IgniteGen');
+
+        foreach (array_keys($config->themes ?? []) as $id) {
+            if (! in_array($id, $ids, true)) {
+                $ids[] = (string) $id;
+            }
+        }
+
+        return $ids;
+    }
+
     public function index(): string
     {
         // BEGIN CUSTOM:theme_list
@@ -59,7 +82,7 @@ class Theme extends Controller
 
         $current = ConfigStore::get('theme', 'default');
 
-        return view('ignitegen/Views/pages/theme', [
+        return view('IgniteGen\Views\pages\theme', [
             'title'   => 'Theme',
             'themes'  => $themes,
             'current' => $current,
@@ -68,7 +91,18 @@ class Theme extends Controller
 
     public function save(): \CodeIgniter\HTTP\RedirectResponse
     {
-        $theme = $this->request->getPost('theme') ?? 'default';
+        $theme = trim((string) ($this->request->getPost('theme') ?? ''));
+
+        $allowed = implode(',', $this->allowedThemeIds());
+
+        if (! $this->validate([
+            'theme' => ['label' => 'Theme', 'rules' => 'required|in_list[' . $allowed . ']'],
+        ])) {
+            return redirect()
+                ->to('/ignitegen/theme')
+                ->withInput()
+                ->with('error', implode(' ', $this->validator->getErrors()));
+        }
 
         ConfigStore::set('theme', $theme);
 

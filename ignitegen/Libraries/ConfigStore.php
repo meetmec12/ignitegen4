@@ -17,6 +17,7 @@ class ConfigStore
 
     /**
      * Return the full configuration array.
+     * Malformed or unreadable JSON is treated as an empty config.
      */
     public static function all(): array
     {
@@ -24,7 +25,7 @@ class ConfigStore
             return [];
         }
 
-        $json = file_get_contents(static::$filePath);
+        $json = @file_get_contents(static::$filePath);
 
         if ($json === false || $json === '') {
             return [];
@@ -59,9 +60,29 @@ class ConfigStore
         $all       = static::all();
         $all[$key] = $value;
 
-        file_put_contents(
-            static::$filePath,
-            json_encode($all, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
-        );
+        static::write($all);
+    }
+
+    /**
+     * Encode and persist the configuration atomically:
+     * write to a temp file next to the target, then rename it into place.
+     */
+    private static function write(array $data): void
+    {
+        $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+
+        if ($json === false) {
+            return;
+        }
+
+        $tempPath = static::$filePath . '.' . getmypid() . '.tmp';
+
+        if (@file_put_contents($tempPath, $json) === false) {
+            return;
+        }
+
+        if (! @rename($tempPath, static::$filePath)) {
+            @unlink($tempPath);
+        }
     }
 }

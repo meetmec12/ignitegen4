@@ -1,7 +1,7 @@
 <?= $this->extend('IgniteGen\Views\layouts\ignitegen') ?>
 <?= $this->section('content') ?>
 
-<?= view('ignitegen/Views/partials/flash') ?>
+<?= view('IgniteGen\Views\partials\flash') ?>
 
 <form action="/ignitegen/tables/<?= esc($table) ?>" method="post">
     <?= csrf_field() ?>
