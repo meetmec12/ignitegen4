@@ -9,7 +9,8 @@
 
         <div id="test-result" class="d-none mb-3"></div>
 
-        <form id="project-form" action="/ignitegen/project/save" method="post">
+        <form id="project-form" action="<?= site_url('ignitegen/project/save') ?>"
+              method="post" data-test-url="<?= esc(site_url('ignitegen/project/test')) ?>">
             <?= csrf_field() ?>
 
             <div class="mb-3">
@@ -73,7 +74,7 @@ document.getElementById('btn-test').addEventListener('click', function () {
     btn.textContent = 'Testing…';
     resultEl.className = 'd-none mb-3';
 
-    fetch('/ignitegen/project/test', {
+    fetch(document.getElementById('project-form').dataset.testUrl, {
         method:  'POST',
         headers: {
             'Content-Type':  'application/x-www-form-urlencoded',

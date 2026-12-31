@@ -104,7 +104,7 @@ class Tables extends Controller
 
         if ($table === '' || preg_match('/^[A-Za-z0-9_]+$/', $table) !== 1) {
             return redirect()
-                ->to('/ignitegen/tables')
+                ->to(site_url('ignitegen/tables'))
                 ->with('error', 'Invalid table name.');
         }
 
@@ -121,7 +121,7 @@ class Tables extends Controller
 
             if (! in_array($page, self::ALLOWED_PAGES, true)) {
                 return redirect()
-                    ->to('/ignitegen/tables/' . $table)
+                    ->to(site_url('ignitegen/tables/' . $table))
                     ->withInput()
                     ->with('error', 'Invalid page type "' . $page . '".');
             }
@@ -138,14 +138,14 @@ class Tables extends Controller
 
             if ($fieldName === '' || preg_match('/^[A-Za-z0-9_]+$/', $fieldName) !== 1) {
                 return redirect()
-                    ->to('/ignitegen/tables/' . $table)
+                    ->to(site_url('ignitegen/tables/' . $table))
                     ->withInput()
                     ->with('error', 'Invalid field name.');
             }
 
             if (! is_array($fieldConfig)) {
                 return redirect()
-                    ->to('/ignitegen/tables/' . $table)
+                    ->to(site_url('ignitegen/tables/' . $table))
                     ->withInput()
                     ->with('error', 'Malformed field configuration.');
             }
@@ -154,7 +154,7 @@ class Tables extends Controller
 
             if (! in_array($inputType, self::ALLOWED_INPUT_TYPES, true)) {
                 return redirect()
-                    ->to('/ignitegen/tables/' . $table)
+                    ->to(site_url('ignitegen/tables/' . $table))
                     ->withInput()
                     ->with('error', 'Invalid input type for field "' . $fieldName . '".');
             }
@@ -172,7 +172,7 @@ class Tables extends Controller
 
         if (is_string($mail)) {
             return redirect()
-                ->to('/ignitegen/tables/' . $table)
+                ->to(site_url('ignitegen/tables/' . $table))
                 ->withInput()
                 ->with('error', $mail);
         }
@@ -190,7 +190,7 @@ class Tables extends Controller
         // END CUSTOM:tables_save_after
 
         return redirect()
-            ->to('/ignitegen/tables')
+            ->to(site_url('ignitegen/tables'))
             ->with('success', 'Configuration for "' . $table . '" saved.');
     }
 

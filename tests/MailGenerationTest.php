@@ -12,7 +12,8 @@ use PHPUnit\Framework\TestCase;
  * Covers per-table mail notification emission in generated controllers:
  * mail code appears only when enabled, the add/edit blocks follow their
  * notify flags, the emitted block guards sending with try/catch and
- * logging, and a developer-modified mail block survives regeneration.
+ * logging, a developer-modified mail block survives regeneration, and
+ * every generated redirect goes through site_url().
  */
 final class MailGenerationTest extends TestCase
 {
@@ -54,6 +55,16 @@ final class MailGenerationTest extends TestCase
         $this->assertStringContainsString('BEGIN CUSTOM:after_edit_success_mail', $code);
     }
 
+    public function testGeneratedRedirectsGoThroughSiteUrl(): void
+    {
+        $path = $this->generate(['mail' => $this->mailConfig(['enabled' => false])]);
+        $code = (string) file_get_contents($path);
+        // All five controller redirects target the list route through the
+        // URL helper, so they survive installs under a subfolder base URL.
+        $this->assertSame(5, substr_count($code, 'redirect()->to('));
+        $this->assertSame(5, preg_match_all('/redirect\(\)->to\(site_url\(/', $code));
+        $this->assertStringNotContainsString("->to('fixture_items')", $code);
+    }
     public function testNotifyFlagsSelectWhichBlocksAreEmitted(): void
     {
         $path = $this->generate(['mail' => $this->mailConfig(['notify_on_add' => false])]);

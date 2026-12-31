@@ -1,7 +1,7 @@
 <?= $this->extend('IgniteGen\Views\layouts\ignitegen') ?>
 <?= $this->section('content') ?>
 
-<form action="/ignitegen/generate/run" method="post">
+<form action="<?= site_url('ignitegen/generate/run') ?>" method="post">
     <?= csrf_field() ?>
 
     <div class="card mb-4">

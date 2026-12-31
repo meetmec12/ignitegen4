@@ -131,7 +131,7 @@ class Pages extends Controller
     {
         if (! $this->validate($this->validationRules())) {
             return redirect()
-                ->to('/ignitegen/pages/create')
+                ->to(site_url('ignitegen/pages/create'))
                 ->withInput()
                 ->with('error', implode(' ', $this->validator->getErrors()));
         }
@@ -146,7 +146,7 @@ class Pages extends Controller
         // END CUSTOM:pages_store_after
 
         return redirect()
-            ->to('/ignitegen/pages')
+            ->to(site_url('ignitegen/pages'))
             ->with('success', 'Custom page created.');
     }
 
@@ -167,7 +167,7 @@ class Pages extends Controller
     {
         if (! $this->validate($this->validationRules())) {
             return redirect()
-                ->to('/ignitegen/pages/edit/' . $id)
+                ->to(site_url('ignitegen/pages/edit/' . $id))
                 ->withInput()
                 ->with('error', implode(' ', $this->validator->getErrors()));
         }
@@ -184,7 +184,7 @@ class Pages extends Controller
         // END CUSTOM:pages_update_after
 
         return redirect()
-            ->to('/ignitegen/pages')
+            ->to(site_url('ignitegen/pages'))
             ->with('success', 'Custom page updated.');
     }
 
@@ -202,7 +202,7 @@ class Pages extends Controller
         // END CUSTOM:pages_delete_after
 
         return redirect()
-            ->to('/ignitegen/pages')
+            ->to(site_url('ignitegen/pages'))
             ->with('success', 'Custom page deleted.');
     }
 }

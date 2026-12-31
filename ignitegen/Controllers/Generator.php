@@ -51,7 +51,7 @@ class Generator extends Controller
 
         if ($postedTables === []) {
             return redirect()
-                ->to('/ignitegen/generate')
+                ->to(site_url('ignitegen/generate'))
                 ->with('error', 'Select at least one table to generate.');
         }
 
@@ -62,7 +62,7 @@ class Generator extends Controller
 
             if ($table === '' || preg_match('/^[A-Za-z0-9_]+$/', $table) !== 1) {
                 return redirect()
-                    ->to('/ignitegen/generate')
+                    ->to(site_url('ignitegen/generate'))
                     ->with('error', 'Invalid table name "' . $table . '".');
             }
 
@@ -121,7 +121,7 @@ class Generator extends Controller
         $written[] = $gen->generateRoutes($tables, $routeSpec);
 
         return redirect()
-            ->to('/ignitegen/generate')
+            ->to(site_url('ignitegen/generate'))
             ->with('success', count($written) . ' file(s) generated.')
             ->with('files', $written);
     }

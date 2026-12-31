@@ -3,7 +3,7 @@
 
 <?= view('IgniteGen\Views\partials\flash') ?>
 
-<form action="/ignitegen/theme/save" method="post">
+<form action="<?= site_url('ignitegen/theme/save') ?>" method="post">
     <?= csrf_field() ?>
 
     <div class="row g-3 mb-4">

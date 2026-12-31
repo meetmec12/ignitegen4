@@ -22,7 +22,7 @@
                 <td><?= esc($tbl['name']) ?></td>
                 <td class="text-end"><?= number_format($tbl['count']) ?></td>
                 <td class="text-center">
-                    <a href="/ignitegen/tables/configure/<?= esc($tbl['name']) ?>"
+                    <a href="<?= esc(site_url('ignitegen/tables/configure/' . $tbl['name'])) ?>"
                        class="btn btn-sm btn-outline-primary">Configure</a>
                 </td>
             </tr>

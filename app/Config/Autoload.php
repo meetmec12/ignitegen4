@@ -87,7 +87,10 @@ class Autoload extends AutoloadConfig
      *       'form',
      *   ];
      *
+     * The url helper is loaded globally so site_url()/base_url() work in
+     * views, controllers and generated code regardless of the install path.
+     *
      * @var list<string>
      */
-    public $helpers = [];
+    public $helpers = ['url'];
 }

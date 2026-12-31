@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title ?? 'IgniteGen 4') ?></title>
-    <link rel="stylesheet" href="/assets/css/app.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
     <?php // BEGIN CUSTOM:layout_head ?>
 <?php // END CUSTOM ?>
 </head>
@@ -12,7 +12,7 @@
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="/">IgniteGen 4</a>
+        <a class="navbar-brand fw-bold" href="<?= site_url('/') ?>">IgniteGen 4</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -20,8 +20,8 @@
             <ul class="navbar-nav ms-auto">
                 <?php // BEGIN CUSTOM:layout_nav ?>
 <?php // END CUSTOM ?>
-                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="/ignitegen">IgniteGen UI</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= site_url('/') ?>">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= site_url('ignitegen') ?>">IgniteGen UI</a></li>
             </ul>
         </div>
     </div>
@@ -47,7 +47,7 @@
 
 </div>
 
-<script src="/assets/js/app.js"></script>
+<script src="<?= base_url('assets/js/app.js') ?>"></script>
 <?php // BEGIN CUSTOM:layout_scripts ?>
 <?php // END CUSTOM ?>
 </body>

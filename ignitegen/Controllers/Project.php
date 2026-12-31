@@ -56,7 +56,7 @@ class Project extends Controller
 
         if (! $this->validate($this->validationRules())) {
             return redirect()
-                ->to('/ignitegen/project')
+                ->to(site_url('ignitegen/project'))
                 ->withInput()
                 ->with('error', implode(' ', $this->validator->getErrors()));
         }
@@ -100,7 +100,7 @@ class Project extends Controller
 
         if (@file_put_contents($tempPath, implode(PHP_EOL, $lines) . PHP_EOL) === false) {
             return redirect()
-                ->to('/ignitegen/project')
+                ->to(site_url('ignitegen/project'))
                 ->with('error', 'Could not write the environment file.');
         }
 
@@ -108,7 +108,7 @@ class Project extends Controller
             @unlink($tempPath);
 
             return redirect()
-                ->to('/ignitegen/project')
+                ->to(site_url('ignitegen/project'))
                 ->with('error', 'Could not update the environment file.');
         }
 
@@ -116,7 +116,7 @@ class Project extends Controller
         // END CUSTOM:project_save_after
 
         return redirect()
-            ->to('/ignitegen/project')
+            ->to(site_url('ignitegen/project'))
             ->with('success', 'Database configuration saved.');
     }
 

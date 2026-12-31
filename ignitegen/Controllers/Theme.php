@@ -99,7 +99,7 @@ class Theme extends Controller
             'theme' => ['label' => 'Theme', 'rules' => 'required|in_list[' . $allowed . ']'],
         ])) {
             return redirect()
-                ->to('/ignitegen/theme')
+                ->to(site_url('ignitegen/theme'))
                 ->withInput()
                 ->with('error', implode(' ', $this->validator->getErrors()));
         }
@@ -110,7 +110,7 @@ class Theme extends Controller
         // END CUSTOM:theme_save_after
 
         return redirect()
-            ->to('/ignitegen/theme')
+            ->to(site_url('ignitegen/theme'))
             ->with('success', 'Theme updated to "' . $theme . '".');
     }
 }

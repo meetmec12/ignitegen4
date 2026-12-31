@@ -15,7 +15,8 @@ use PHPUnit\Framework\TestCase;
  * Covers the app-integration guarantees of the generator: one migration
  * file per table across repeated runs (with custom blocks preserved),
  * schema-faithful migration code, model timestamps that follow the real
- * columns, and routes/views that agree on the selected page types.
+ * columns, routes/views that agree on the selected page types, and
+ * generated view/controller URLs routed through the CI4 URL helpers.
  */
 final class MigrationIdempotencyTest extends TestCase
 {
@@ -195,10 +196,46 @@ final class MigrationIdempotencyTest extends TestCase
         $this->assertStringNotContainsString('/add', $list);
         $this->assertStringNotContainsString('/edit/', $list);
         $this->assertStringNotContainsString('/delete/', $list);
-        $this->assertStringContainsString('/fixture_items/view/', $list);
+        $this->assertStringContainsString("site_url('fixture_items/view/'", $list);
+        $this->assertStringNotContainsString('href="/', $list);
 
         $this->assertStringNotContainsString('/edit/', $view);
-        $this->assertStringContainsString('/fixture_items', $view);
+        $this->assertStringContainsString("site_url('fixture_items'", $view);
+        $this->assertStringNotContainsString('href="/', $view);
+
+        // Every action URL in the generated views, and every URL in the
+        // shared layout, is built through the CI4 URL helpers so generated
+        // pages also work when the app lives under a subfolder base URL.
+        (new ViewGenerator(new IgniteGen(), $this->tmp))->generate(
+            'fixture_items',
+            $this->schema(),
+            ['pages' => ['list', 'add', 'edit', 'view'], 'fields' => [], 'theme' => 'default']
+        );
+
+        $listFull  = (string) file_get_contents($viewDir . '/list.php');
+        $addFull   = (string) file_get_contents($viewDir . '/add.php');
+        $editFull  = (string) file_get_contents($viewDir . '/edit.php');
+        $viewFull  = (string) file_get_contents($viewDir . '/view.php');
+        $layout    = (string) file_get_contents($this->tmp . '/Views/layouts/main.php');
+
+        $this->assertStringContainsString("site_url('fixture_items/add')", $listFull);
+        $this->assertStringContainsString("site_url('fixture_items/view/'", $listFull);
+        $this->assertStringContainsString("site_url('fixture_items/edit/'", $listFull);
+        $this->assertStringContainsString("site_url('fixture_items/delete/'", $listFull);
+        $this->assertStringContainsString("site_url('fixture_items/add')", $addFull);
+        $this->assertStringContainsString("site_url('fixture_items'", $addFull);
+        $this->assertStringContainsString("site_url('fixture_items/edit/'", $editFull);
+        $this->assertStringContainsString("site_url('fixture_items'", $editFull);
+        $this->assertStringContainsString("site_url('fixture_items'", $viewFull);
+        $this->assertStringContainsString("site_url('ignitegen')", $layout);
+        $this->assertStringContainsString("site_url('/')", $layout);
+        $this->assertStringContainsString("base_url('assets/css/app.css')", $layout);
+        $this->assertStringContainsString("base_url('assets/js/app.js')", $layout);
+
+        foreach ([$listFull, $addFull, $editFull, $viewFull, $layout] as $generated) {
+            $this->assertStringNotContainsString('href="/', $generated);
+            $this->assertStringNotContainsString('action="/', $generated);
+        }
     }
 
     public function testGeneratedViewsEscapeConfiguredLabels(): void

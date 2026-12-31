@@ -17,6 +17,11 @@ use IgniteGen\Config\IgniteGen as IgniteGenConfig;
  * RouteGenerator registers for the same selection. Delete actions are
  * rendered as inline POST forms carrying the CSRF token, never as anchors.
  *
+ * Every emitted action URL, stylesheet/script tag and redirect target is
+ * built with the CI4 URL helpers (site_url()/base_url()), so generated
+ * pages keep working when the application is installed under a subfolder
+ * base URL instead of the web root.
+ *
  * The shared layout (app/Views/layouts/main.php) is also rewritten; the
  * theme stored in the UI is emitted as a data-theme attribute on <html>
  * and is documented as the SCSS build entry for the theme engine.
@@ -234,18 +239,18 @@ HTML;
 
             $searchForm = <<<HTML
 
-<form action="/{$routeBase}" method="get" class="row g-2 mb-3">
+<form action="<?= site_url('{$routeBase}') ?>" method="get" class="row g-2 mb-3">
 {$inputs}
                 <div class="col-md-3 d-flex align-items-end gap-2">
                     <button type="submit" class="btn btn-outline-primary">Search</button>
-                    <a href="/{$routeBase}" class="btn btn-outline-secondary">Reset</a>
+                    <a href="<?= site_url('{$routeBase}') ?>" class="btn btn-outline-secondary">Reset</a>
                 </div>
             </form>
 HTML;
         }
 
         $addButton = $addPage
-            ? "<a href=\"/{$routeBase}/add\" class=\"btn btn-primary\">Add New</a>"
+            ? "<a href=\"<?= site_url('{$routeBase}/add') ?>\" class=\"btn btn-primary\">Add New</a>"
             : '';
 
         $headerCell = $hasActions ? "                <th>Actions</th>\n" : '';
@@ -254,19 +259,19 @@ HTML;
 
         if ($viewPage) {
             $actions .= <<<HTML
-                    <a href="/{$routeBase}/view/<?= \$row['{$primaryKey}'] ?>" class="btn btn-sm btn-info">View</a>
+                    <a href="<?= site_url('{$routeBase}/view/' . \$row['{$primaryKey}']) ?>" class="btn btn-sm btn-info">View</a>
 HTML;
         }
 
         if ($editPage) {
             $actions .= ($actions !== '' ? "\n" : '') . <<<HTML
-                    <a href="/{$routeBase}/edit/<?= \$row['{$primaryKey}'] ?>" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="<?= site_url('{$routeBase}/edit/' . \$row['{$primaryKey}']) ?>" class="btn btn-sm btn-warning">Edit</a>
 HTML;
         }
 
         if ($deleteForm) {
             $actions .= ($actions !== '' ? "\n" : '') . <<<HTML
-                    <form action="/{$routeBase}/delete/<?= \$row['{$primaryKey}'] ?>" method="post" class="d-inline"
+                    <form action="<?= site_url('{$routeBase}/delete/' . \$row['{$primaryKey}']) ?>" method="post" class="d-inline"
                           onsubmit="return confirm('Delete this record?');">
                         <?= csrf_field() ?>
                         <button type="submit" class="btn btn-sm btn-danger">Delete</button>
@@ -372,12 +377,14 @@ PHP;
 HTML;
         }
 
-        $action = $mode === 'edit' ? "/{$routeBase}/edit/<?= \$row['{$primaryKey}'] ?>" : "/{$routeBase}/add";
+        $action = $mode === 'edit'
+            ? "<?= site_url('{$routeBase}/edit/' . \$row['{$primaryKey}']) ?>"
+            : "<?= site_url('{$routeBase}/add') ?>";
         $before = $this->block('before_form');
         $after  = $this->block('after_form');
 
         $cancel = $listPage
-            ? "    <a href=\"/{$routeBase}\" class=\"btn btn-secondary\">Cancel</a>"
+            ? "    <a href=\"<?= site_url('{$routeBase}') ?>\" class=\"btn btn-secondary\">Cancel</a>"
             : '';
 
         return <<<PHP
@@ -433,12 +440,12 @@ HTML;
         $actions = '';
 
         if ($editPage) {
-            $actions .= "<a href=\"/{$routeBase}/edit/<?= \$row['{$primaryKey}'] ?>\" class=\"btn btn-warning\">Edit</a>";
+            $actions .= "<a href=\"<?= site_url('{$routeBase}/edit/' . \$row['{$primaryKey}']) ?>\" class=\"btn btn-warning\">Edit</a>";
         }
 
         if ($listPage) {
             $actions .= ($actions !== '' ? "\n" : '')
-                . "<a href=\"/{$routeBase}\" class=\"btn btn-secondary\">Back</a>";
+                . "<a href=\"<?= site_url('{$routeBase}') ?>\" class=\"btn btn-secondary\">Back</a>";
         }
 
         $before = $this->block('before_detail');
@@ -480,22 +487,22 @@ PHP;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc(\$title ?? 'IgniteGen 4') ?></title>
-    <link rel="stylesheet" href="/assets/css/app.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
     {$head}
 </head>
 <body>
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="/">IgniteGen 4</a>
+        <a class="navbar-brand fw-bold" href="<?= site_url('/') ?>">IgniteGen 4</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navMain">
             <ul class="navbar-nav ms-auto">
                 {$nav}
-                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="/ignitegen">IgniteGen UI</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= site_url('/') ?>">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= site_url('ignitegen') ?>">IgniteGen UI</a></li>
             </ul>
         </div>
     </div>
@@ -521,7 +528,7 @@ PHP;
 
 </div>
 
-<script src="/assets/js/app.js"></script>
+<script src="<?= base_url('assets/js/app.js') ?>"></script>
 {$scripts}
 </body>
 </html>

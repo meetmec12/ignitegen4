@@ -6,8 +6,8 @@
 <?php
     $isEdit    = ($action === 'edit');
     $formAction = $isEdit
-        ? '/ignitegen/pages/update/' . (int) $id
-        : '/ignitegen/pages/store';
+        ? site_url('ignitegen/pages/update/' . (int) $id)
+        : site_url('ignitegen/pages/store');
 ?>
 
 <div class="card" style="max-width:640px;">
@@ -16,7 +16,7 @@
     </div>
     <div class="card-body">
 
-        <form action="<?= $formAction ?>" method="post">
+        <form action="<?= esc($formAction) ?>" method="post">
             <?= csrf_field() ?>
 
             <div class="mb-3">
@@ -51,7 +51,7 @@
                 <button type="submit" class="btn btn-primary">
                     <?= $isEdit ? 'Update Page' : 'Create Page' ?>
                 </button>
-                <a href="/ignitegen/pages" class="btn btn-outline-secondary">Cancel</a>
+                <a href="<?= site_url('ignitegen/pages') ?>" class="btn btn-outline-secondary">Cancel</a>
             </div>
 
         </form>

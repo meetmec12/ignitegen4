@@ -42,6 +42,8 @@ Set `ignitegen.outputPath` to any other folder (for example `export`) to write a
 
 Only the page types selected for a table are emitted, and the generated views render their Add/Edit/View/Delete actions only for page types that are part of the same selection, so a link never points at a route that was not registered. Delete actions are inline POST forms carrying `csrf_field()`. Unselecting a table and generating again removes its route group, because the file is rebuilt from exactly the tables chosen in the latest run. Controller and view files are not deleted; selecting the table again re-registers its routes.
 
+Every action URL the generated views emit (Add/Edit/View/Delete actions, the search form and its reset link, cancel links) and every redirect the generated controller performs is built with the CodeIgniter URL helpers — `site_url('<table>/…')` for routes and `base_url('assets/…')` for stylesheet and script tags, including in the shared layout. Nothing is hardcoded root-relative, so generated pages keep working when the application is installed under a subfolder path such as `http://localhost/<folder>/public/`, exactly like the IgniteGen UI itself.
+
 ## Authentication
 
 Each generated route group applies CodeIgniter Shield's `session` filter (alias registered by Shield) unless the table's **Require login** option was unchecked in the UI. The filter alias can be changed via `ignitegen.authFilterAlias`. IgniteGen does not implement its own authentication for generated pages.
@@ -100,7 +102,7 @@ The generated routes file carries one block, `custom_routes`; any `$routes->…`
 
 ## Running the Generator
 
-Open `/ignitegen/generate` in your browser, select the tables and page types, and click **Generate**. Per-table page, field and login configuration is stored by the Tables screen and wins over the run-time defaults.
+Open the Generate screen of the IgniteGen UI — `site_url('ignitegen/generate')`, which resolves to `<baseURL>/ignitegen/generate` (for example `http://localhost/<folder>/public/ignitegen/generate`) — select the tables and page types, and click **Generate**. Per-table page, field and login configuration is stored by the Tables screen and wins over the run-time defaults.
 
 ## Tests
 
@@ -108,4 +110,4 @@ Open `/ignitegen/generate` in your browser, select the tables and page types, an
 vendor/bin/phpunit
 ```
 
-`tests/CustomBlockPreservationTest.php` covers custom-block preservation across regeneration, idempotent route rewriting with manual routes kept, and schema-derived model validation. `tests/MigrationIdempotencyTest.php` covers the stable per-table migration file (regeneration adds no second file, custom blocks inside it survive), schema-faithful migration code, model timestamps driven by the real columns, POST-only delete routes and route/view agreement with the selected page types.
+`tests/CustomBlockPreservationTest.php` covers custom-block preservation across regeneration, idempotent route rewriting with manual routes kept, and schema-derived model validation. `tests/MigrationIdempotencyTest.php` covers the stable per-table migration file (regeneration adds no second file, custom blocks inside it survive), schema-faithful migration code, model timestamps driven by the real columns, POST-only delete routes, route/view agreement with the selected page types, and helper-based URL emission in the generated views and layout.

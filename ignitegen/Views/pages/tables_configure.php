@@ -3,7 +3,7 @@
 
 <?= view('IgniteGen\Views\partials\flash') ?>
 
-<form action="/ignitegen/tables/<?= esc($table) ?>" method="post">
+<form action="<?= esc(site_url('ignitegen/tables/' . $table)) ?>" method="post">
     <?= csrf_field() ?>
 
     <?php
@@ -219,7 +219,7 @@
 
     <div class="d-flex gap-2">
         <button type="submit" class="btn btn-primary">Save Configuration</button>
-        <a href="/ignitegen/tables" class="btn btn-outline-secondary">Cancel</a>
+        <a href="<?= site_url('ignitegen/tables') ?>" class="btn btn-outline-secondary">Cancel</a>
     </div>
 
 </form>

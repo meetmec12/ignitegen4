@@ -12,7 +12,7 @@
             as <code>ignitegen.adminKey</code> in your environment to continue.
         </p>
 
-        <form action="/ignitegen/login" method="post">
+        <form action="<?= site_url('ignitegen/login') ?>" method="post">
             <?= csrf_field() ?>
 
             <div class="mb-3">

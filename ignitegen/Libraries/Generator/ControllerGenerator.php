@@ -13,6 +13,9 @@ use IgniteGen\Config\IgniteGen as IgniteGenConfig;
  * When the per-table mail settings enable notifications, the controller
  * also sends a mail notification after a successful add and/or edit, inside
  * dedicated after_add_success_mail / after_edit_success_mail custom blocks.
+ *
+ * All redirects target site_url('<table>'), so they resolve inside the
+ * configured base URL even when the application runs under a subfolder.
  */
 class ControllerGenerator
 {
@@ -169,7 +172,7 @@ class {$className} extends Controller
             if (\$this->model->insert(\$post)) {
                 {$start}:after_add_success
                 {$end}{$mailAddHook}
-                return redirect()->to('{$viewPrefix}')->with('success', 'Record added.');
+                return redirect()->to(site_url('{$viewPrefix}'))->with('success', 'Record added.');
             }
         }
 
@@ -191,7 +194,7 @@ class {$className} extends Controller
         \$data['row'] = \$this->model->find(\$id);
 
         if (! \$data['row']) {
-            return redirect()->to('{$viewPrefix}')->with('error', 'Record not found.');
+            return redirect()->to(site_url('{$viewPrefix}'))->with('error', 'Record not found.');
         }
 
         {$start}:before_edit
@@ -203,7 +206,7 @@ class {$className} extends Controller
             if (\$this->model->update(\$id, \$post)) {
                 {$start}:after_edit_success
                 {$end}{$mailEditHook}
-                return redirect()->to('{$viewPrefix}')->with('success', 'Record updated.');
+                return redirect()->to(site_url('{$viewPrefix}'))->with('success', 'Record updated.');
             }
         }
 
@@ -225,7 +228,7 @@ class {$className} extends Controller
         \$data['row'] = \$this->model->find(\$id);
 
         if (! \$data['row']) {
-            return redirect()->to('{$viewPrefix}')->with('error', 'Record not found.');
+            return redirect()->to(site_url('{$viewPrefix}'))->with('error', 'Record not found.');
         }
 
         {$start}:before_view
@@ -250,7 +253,7 @@ class {$className} extends Controller
         {$start}:after_delete
         {$end}
 
-        return redirect()->to('{$viewPrefix}')->with('success', 'Record deleted.');
+        return redirect()->to(site_url('{$viewPrefix}'))->with('success', 'Record deleted.');
     }
 
     {$start}:custom_methods

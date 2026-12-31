@@ -15,7 +15,7 @@ class Auth extends Controller
     public function login(): \CodeIgniter\HTTP\ResponseInterface
     {
         if (session()->get('ignitegen_authenticated') === true) {
-            return redirect()->to('/ignitegen');
+            return redirect()->to(site_url('ignitegen'));
         }
 
         return $this->response->setBody(view('IgniteGen\Views\pages\login', [
@@ -36,18 +36,18 @@ class Auth extends Controller
         $presented = (string) ($this->request->getPost('admin_key') ?? '');
 
         if ($key === '' || $presented === '' || ! hash_equals($key, $presented)) {
-            return redirect()->to('/ignitegen/login')->with('error', 'Invalid access key.');
+            return redirect()->to(site_url('ignitegen/login'))->with('error', 'Invalid access key.');
         }
 
         session()->set('ignitegen_authenticated', true);
 
-        return redirect()->to('/ignitegen');
+        return redirect()->to(site_url('ignitegen'));
     }
 
     public function logout(): \CodeIgniter\HTTP\RedirectResponse
     {
         session()->remove('ignitegen_authenticated');
 
-        return redirect()->to('/ignitegen/login');
+        return redirect()->to(site_url('ignitegen/login'));
     }
 }
