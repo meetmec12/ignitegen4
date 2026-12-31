@@ -15,11 +15,15 @@ composer install
 npm install
 cp .env.example .env
 # Configure .env then:
-php spark key:generate
-php spark shield:setup
-php spark migrate
+php spark key:generate --force
+php spark migrate --all
+php spark shield:user create
 npm run dev
 ```
+
+Shield is pre-configured in the repository (`app/Config/Auth*.php` are
+tracked), so no `shield:setup` step is needed and running it would rewrite
+tracked files.
 
 ## Branches
 

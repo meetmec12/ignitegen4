@@ -10,6 +10,7 @@ The framework itself is a standard CI4 application extended with the `ignitegen/
 - **CodeGenerator** — orchestrates generation of Models, Controllers, Views, and Migrations for each table.
 - **Mailer** — PHPMailer wrapper for SMTP email on add/edit events.
 - **IgniteGen Web UI** — a PHP web application at `/ignitegen` for configuring and triggering generation.
+- **CI4 Shield authentication** — pre-configured in the repository (`app/Config/Auth*.php` and the Shield wiring in `app/Config/Autoload.php`, `Routes.php`, `Security.php`), so a fresh clone needs `php spark migrate --all` and `php spark shield:user create` instead of any `shield:setup` step.
 
 ## Layer 2 — Generated Applications
 

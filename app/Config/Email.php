@@ -6,8 +6,13 @@ use CodeIgniter\Config\BaseConfig;
 
 class Email extends BaseConfig
 {
-    public string $fromEmail  = '';
-    public string $fromName   = '';
+    /**
+     * Harmless defaults so the application boots without a .env file.
+     * Shield reads these for its own mail; override them per clone with
+     * the email.fromEmail / email.fromName keys in .env.
+     */
+    public string $fromEmail  = 'noreply@example.com';
+    public string $fromName   = 'IgniteGen 4';
     public string $recipients = '';
 
     /**

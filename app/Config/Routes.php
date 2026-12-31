@@ -13,6 +13,14 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('/', 'Home::index');
 
 // --------------------------------------------------------------------
+// Shield auth routes (login, logout, register, ...)
+// Kept verbatim as Shield emits it so `php spark shield:setup` stays a
+// no-op on clones instead of editing tracked files again.
+// --------------------------------------------------------------------
+
+service('auth')->routes($routes);
+
+// --------------------------------------------------------------------
 // IgniteGen web UI routes
 // Registered by the IgniteGen module; all UI routes are protected by
 // the ignitegen_auth filter (see ignitegen/Filters/AuthFilter.php).

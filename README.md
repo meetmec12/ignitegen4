@@ -15,7 +15,7 @@ IgniteGen 4 reads your MySQL database schema and generates a complete CI4 applic
 - **Custom code protection** — `// BEGIN CUSTOM` / `// END CUSTOM` blocks survive every regeneration
 - **Multiple Bootstrap 5 themes** — default, dark, and minimal; add your own with two SCSS files
 - **PHPMailer integration** — SMTP email, with per-table add/edit notification toggles and subject templates in the UI
-- **CI4 Shield authentication** — official CI4 auth library for the generated app and the UI
+- **CI4 Shield authentication** — official CI4 auth library for the generated app and the UI; its config (`app/Config/Auth*.php`) and wiring are tracked here, so clones only run `php spark migrate --all` and `php spark shield:user create` — never `shield:setup`
 - **MySQL support** — full schema introspection including foreign keys
 
 ---
@@ -48,17 +48,27 @@ npm run build
 
 # 4. Copy and configure environment
 cp .env.example .env
-# Edit .env — set database credentials, ignitegen.adminKey, and mail settings
+# Edit .env — set database credentials, ignitegen.adminKey, mail settings,
+# and the Shield sender (email.fromEmail / email.fromName)
 
 # 5. Generate the CI4 encryption key
-php spark key:generate
+php spark key:generate --force
 
-# 6. Set up CI4 Shield (authentication)
-php spark shield:setup
-php spark migrate
+# 6. Create the database (e.g. CREATE DATABASE ignitegen4;) and run every
+#    migration group — framework, Shield, and Settings — in one pass
+php spark migrate --all
 
-# 7. Point your web server document root to: public/
+# 7. Create the first Shield user
+php spark shield:user create
+
+# 8. Point your web server document root to: public/
 ```
+
+Shield ships pre-configured in this repository: `app/Config/Auth.php`,
+`AuthGroups.php`, and `AuthToken.php` are tracked, and the Shield helper,
+route, and CSRF wiring in `app/Config/Autoload.php`, `Routes.php`, and
+`Security.php` is already applied. Do not run `php spark shield:setup` in a
+clone — it would rewrite those tracked files and conflict with later pulls.
 
 ---
 
