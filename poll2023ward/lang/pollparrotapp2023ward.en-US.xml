@@ -1,0 +1,634 @@
+<ew-language date="2026/12/16" id="en-US" author="e.World Technology Limited">
+  <project>
+    <phrase id="bodytitle" value="Poll Parrot 2.0" />
+    <phrase id="footertext" value="&amp;copy;2022-2023 VintoICT Solutions  . All rights reserved." />
+    <menu id="58">
+      <phrase id="menutext" value="sos" />
+    </menu>
+    <menu id="57">
+      <phrase id="menutext" value="resultupdate" />
+    </menu>
+    <menu id="56">
+      <phrase id="menutext" value="sms" />
+    </menu>
+    <menu id="55">
+      <phrase id="menutext" value="not" />
+    </menu>
+    <menu id="48">
+      <phrase id="menutext" value="Home" />
+    </menu>
+    <menu id="50">
+      <phrase id="menutext" value="Profile" />
+    </menu>
+    <menu id="29">
+      <phrase id="menutext" value="allresults" />
+    </menu>
+    <menu id="27">
+      <phrase id="menutext" value="sos" />
+    </menu>
+    <menu id="47">
+      <phrase id="menutext" value="Push Notification" />
+    </menu>
+    <menu id="13">
+      <phrase id="menutext" value="sent" />
+    </menu>
+    <menu id="14">
+      <phrase id="menutext" value="inhousehome" />
+    </menu>
+    <menu id="7">
+      <phrase id="menutext" value=" Results" />
+    </menu>
+    <menu id="6">
+      <phrase id="menutext" value=" Result Summary" />
+    </menu>
+    <menu id="26">
+      <phrase id="menutext" value="Report Incidence" />
+    </menu>
+    <menu id="15">
+      <phrase id="menutext" value="Report Issues" />
+    </menu>
+    <menu id="3">
+      <phrase id="menutext" value="Settings" />
+    </menu>
+    <menu id="5">
+      <phrase id="menutext" value="Agents" />
+    </menu>
+    <menu id="54">
+      <phrase id="menutext" value="State Admin" />
+    </menu>
+    <menu id="51">
+      <phrase id="menutext" value="Stop Agent Edit" />
+    </menu>
+    <menu id="12">
+      <phrase id="menutext" value=" Candidates" />
+    </menu>
+    <menu id="1">
+      <phrase id="menutext" value=" Parties" />
+    </menu>
+    <menu id="8">
+      <phrase id="menutext" value=" States" />
+    </menu>
+    <menu id="9">
+      <phrase id="menutext" value=" LGA" />
+    </menu>
+    <menu id="11">
+      <phrase id="menutext" value=" Ward" />
+    </menu>
+    <menu id="10">
+      <phrase id="menutext" value=" Unit" />
+    </menu>
+    <menu id="28">
+      <phrase id="menutext" value="Portal Footer Text" />
+    </menu>
+    <menu id="46">
+      <phrase id="menutext" value="Portal Footer Text" />
+    </menu>
+    <menu id="52">
+      <phrase id="menutext" value=" Message2" />
+    </menu>
+    <table id="parties">
+      <phrase id="tblcaption" value="parties" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="partylogo">
+        <phrase id="fldcaption" value="Party Logo" />
+      </field>
+      <field id="partyname">
+        <phrase id="fldcaption" value="Party Name" />
+      </field>
+      <field id="acronym">
+        <phrase id="fldcaption" value="Acronym" />
+      </field>
+      <field id="status">
+        <phrase id="fldcaption" value="Status" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="Active" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="Non Active" />
+      </field>
+      <field id="is_main">
+        <phrase id="fldcaption" value="is main" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="Yes" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="No" />
+      </field>
+    </table>
+    <table id="candidates">
+      <phrase id="tblcaption" value="candidates" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="name">
+        <phrase id="fldcaption" value="Name" />
+      </field>
+      <field id="picture">
+        <phrase id="fldcaption" value="Picture" />
+      </field>
+      <field id="party_id">
+        <phrase id="fldcaption" value="Party " />
+      </field>
+    </table>
+    <table id="sos">
+      <phrase id="tblcaption" value="sos" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="location">
+        <phrase id="fldcaption" value="Location" />
+      </field>
+      <field id="info">
+        <phrase id="fldcaption" value="info" />
+      </field>
+      <field id="time">
+        <phrase id="fldcaption" value="time" />
+      </field>
+    </table>
+    <table id="totalresult">
+      <phrase id="tblcaption" value="totalresult" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+        <phrase id="fldtagvalue1" value="0" />
+        <phrase id="fldtagcaption1" value="Active" />
+        <phrase id="fldtagvalue2" value="1" />
+        <phrase id="fldtagcaption2" value="Non Active" />
+      </field>
+      <field id="party_id">
+        <phrase id="fldcaption" value="Party" />
+      </field>
+      <field id="candidate_id">
+        <phrase id="fldcaption" value="Candidate " />
+      </field>
+      <field id="acronym">
+        <phrase id="fldcaption" value="Acronym" />
+      </field>
+      <field id="totalscore">
+        <phrase id="fldcaption" value="Total Score" />
+      </field>
+      <field id="dispaystatus">
+        <phrase id="fldcaption" value="Dispay Status" />
+        <phrase id="fldtagvalue1" value="0" />
+        <phrase id="fldtagcaption1" value="Active" />
+        <phrase id="fldtagvalue2" value="1" />
+        <phrase id="fldtagcaption2" value="Not Active" />
+      </field>
+    </table>
+    <table id="agents">
+      <phrase id="tblcaption" value="agents" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="fullname">
+        <phrase id="fldcaption" value="Full Name" />
+      </field>
+      <field id="state_id">
+        <phrase id="fldcaption" value="State " />
+      </field>
+      <field id="lga_id">
+        <phrase id="fldcaption" value="LGA " />
+      </field>
+      <field id="ward_id">
+        <phrase id="fldcaption" value="Ward " />
+      </field>
+      <field id="unit_id">
+        <phrase id="fldcaption" value="Unit " />
+      </field>
+      <field id="_username">
+        <phrase id="fldcaption" value="Username" />
+      </field>
+      <field id="_password">
+        <phrase id="fldcaption" value="Password" />
+      </field>
+      <field id="phone">
+        <phrase id="fldcaption" value="Phone" />
+      </field>
+      <field id="_email">
+        <phrase id="fldcaption" value="Email" />
+      </field>
+      <field id="activated">
+        <phrase id="fldcaption" value="Activated" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="Activated" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="Deativated" />
+      </field>
+      <field id="_userlevel">
+        <phrase id="fldcaption" value="Userlevel" />
+        <phrase id="fldtagvalue1" value="-2" />
+        <phrase id="fldtagcaption1" value="Anonymous" />
+        <phrase id="fldtagvalue2" value="-1" />
+        <phrase id="fldtagcaption2" value="Administrator" />
+        <phrase id="fldtagvalue3" value="0" />
+        <phrase id="fldtagcaption3" value="Default" />
+        <phrase id="fldtagvalue4" value="1" />
+        <phrase id="fldtagcaption4" value="Inhouse Agents" />
+      </field>
+      <field id="created_on">
+        <phrase id="fldcaption" value="Created on" />
+      </field>
+      <field id="location">
+        <phrase id="fldcaption" value="Location" />
+      </field>
+      <field id="haslogin">
+        <phrase id="fldcaption" value="haslogin" />
+      </field>
+    </table>
+    <table id="local_governments">
+      <phrase id="tblcaption" value="local governments" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="state_id">
+        <phrase id="fldcaption" value="State " />
+      </field>
+      <field id="name">
+        <phrase id="fldcaption" value="Name" />
+      </field>
+      <field id="status">
+        <phrase id="fldcaption" value="Status" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="Show" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="Hide" />
+      </field>
+    </table>
+    <table id="statestbl">
+      <phrase id="tblcaption" value="statestbl" />
+      <field id="stateid">
+        <phrase id="fldcaption" value="State" />
+      </field>
+      <field id="state">
+        <phrase id="fldcaption" value="State" />
+      </field>
+      <field id="created_on">
+        <phrase id="fldcaption" value="Created on" />
+      </field>
+      <field id="updated_on">
+        <phrase id="fldcaption" value="Updated on" />
+      </field>
+      <field id="status">
+        <phrase id="fldcaption" value="Status" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="Show" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="Hide" />
+      </field>
+    </table>
+    <table id="units">
+      <phrase id="tblcaption" value="unit" />
+    </table>
+    <table id="ward">
+      <phrase id="tblcaption" value="ward" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="Show" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="Hide" />
+      </field>
+      <field id="state_id">
+        <phrase id="fldcaption" value="State" />
+      </field>
+      <field id="lga_id">
+        <phrase id="fldcaption" value="LGA" />
+      </field>
+      <field id="wardname">
+        <phrase id="fldcaption" value="Ward" />
+      </field>
+      <field id="status">
+        <phrase id="fldcaption" value="Status" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="Show" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="Hide" />
+      </field>
+    </table>
+    <table id="inhousehome">
+      <phrase id="tblcaption" value="inhousehome" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="state_id">
+        <phrase id="fldcaption" value="State " />
+      </field>
+      <field id="lga_id">
+        <phrase id="fldcaption" value="LGA" />
+      </field>
+      <field id="ward_id">
+        <phrase id="fldcaption" value="Ward " />
+      </field>
+      <field id="unit_id">
+        <phrase id="fldcaption" value="Unit " />
+      </field>
+      <field id="inputurl">
+        <phrase id="fldcaption" value="URL" />
+      </field>
+    </table>
+    <table id="inputresult">
+      <phrase id="tblcaption" value="inputresult" />
+      <phrase id="tblpagecaption1" value="Accredited &amp; Invalid Votes" />
+      <phrase id="tblpagecaption2" value="Covered Ward" />
+      <phrase id="tblpagecaption3" value="Election Results ( Main  Parties)" />
+      <phrase id="tblpagecaption4" value="Election Results  (Other Parties)" />
+      <phrase id="tblpagecaption5" value="Upload Result Screen Shot" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+        <phrase id="fldtagvalue1" value="-1" />
+        <phrase id="fldtagcaption1" value="Administrator" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="Field Agent" />
+        <phrase id="fldtagvalue3" value="1" />
+        <phrase id="fldtagcaption3" value="Inhouse Agents" />
+        <phrase id="fldtagvalue4" value="2" />
+        <phrase id="fldtagcaption4" value="Result Verifier" />
+      </field>
+      <field id="verified">
+        <phrase id="fldcaption" value="Verify Result" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="Confirm Result" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="Result Not Confirmed" />
+      </field>
+      <field id="accreditedvoters">
+        <phrase id="fldcaption" value="Total Accredited Voters" />
+      </field>
+      <field id="invalidvotes">
+        <phrase id="fldcaption" value="Invalid Votes" />
+      </field>
+      <field id="state_id">
+        <phrase id="fldcaption" value="State " />
+      </field>
+      <field id="lga_id">
+        <phrase id="fldcaption" value="LGA " />
+      </field>
+      <field id="ward_id">
+        <phrase id="fldcaption" value="Ward " />
+      </field>
+      <field id="unit_id">
+        <phrase id="fldcaption" value="Unit " />
+      </field>
+      <field id="user_id">
+        <phrase id="fldcaption" value="Agent" />
+      </field>
+      <field id="issubmited">
+        <phrase id="fldcaption" value="ISsubmited" />
+      </field>
+      <field id="resultscreenshot">
+        <phrase id="fldcaption" value="Result Picture" />
+      </field>
+      <field id="date">
+        <phrase id="fldcaption" value="Date" />
+      </field>
+    </table>
+    <table id="resultsent">
+      <phrase id="tblcaption" value="sent" />
+    </table>
+    <table id="reportissues">
+      <phrase id="tblcaption" value="reportissues" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="state_id">
+        <phrase id="fldcaption" value="State " />
+      </field>
+      <field id="user_id">
+        <phrase id="fldcaption" value="Agent" />
+      </field>
+      <field id="location">
+        <phrase id="fldcaption" value="Location" />
+      </field>
+      <field id="coordinates">
+        <phrase id="fldcaption" value="Coordinates" />
+      </field>
+      <field id="report">
+        <phrase id="fldcaption" value="Report" />
+      </field>
+      <field id="upload">
+        <phrase id="fldcaption" value="Upload  " />
+      </field>
+      <field id="created_on">
+        <phrase id="fldcaption" value="Created on" />
+      </field>
+      <field id="isseen">
+        <phrase id="fldcaption" value="isseen" />
+      </field>
+    </table>
+    <table id="sossent">
+      <phrase id="tblcaption" value="sos" />
+    </table>
+    <table id="allresults">
+      <phrase id="tblcaption" value="allresults" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="acronym">
+        <phrase id="fldcaption" value="Party" />
+      </field>
+      <field id="state_id">
+        <phrase id="fldcaption" value="State id" />
+      </field>
+      <field id="lga_id">
+        <phrase id="fldcaption" value="LGA id" />
+      </field>
+      <field id="ward_id">
+        <phrase id="fldcaption" value="Ward id" />
+      </field>
+      <field id="unit_id">
+        <phrase id="fldcaption" value="Unit id" />
+      </field>
+      <field id="result">
+        <phrase id="fldcaption" value="Result" />
+      </field>
+      <field id="verified">
+        <phrase id="fldcaption" value="verified" />
+      </field>
+      <field id="date">
+        <phrase id="fldcaption" value="Date" />
+      </field>
+    </table>
+    <table id="portalfootertext">
+      <phrase id="tblcaption" value="portalfootertext" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="text">
+        <phrase id="fldcaption" value="text" />
+      </field>
+    </table>
+    <table id="subscriptions">
+      <phrase id="tblcaption" value="subscriptions" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="user">
+        <phrase id="fldcaption" value="user" />
+      </field>
+      <field id="endpoint">
+        <phrase id="fldcaption" value="endpoint" />
+      </field>
+      <field id="publickey">
+        <phrase id="fldcaption" value="publickey" />
+      </field>
+      <field id="authenticationtoken">
+        <phrase id="fldcaption" value="authenticationtoken" />
+      </field>
+      <field id="contentencoding">
+        <phrase id="fldcaption" value="contentencoding" />
+      </field>
+    </table>
+    <table id="home">
+      <phrase id="tblcaption" value="home" />
+    </table>
+    <table id="profile2">
+      <phrase id="tblcaption" value="Profile" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="fullname">
+        <phrase id="fldcaption" value="Full Name" />
+      </field>
+      <field id="phone">
+        <phrase id="fldcaption" value="Phone" />
+      </field>
+      <field id="state_id">
+        <phrase id="fldcaption" value="State " />
+      </field>
+      <field id="lga_id">
+        <phrase id="fldcaption" value="LGA " />
+      </field>
+      <field id="ward_id">
+        <phrase id="fldcaption" value="Ward " />
+      </field>
+      <field id="unit_id">
+        <phrase id="fldcaption" value="Unit " />
+      </field>
+      <field id="_username">
+        <phrase id="fldcaption" value="Username" />
+      </field>
+      <field id="_password">
+        <phrase id="fldcaption" value="Password" />
+      </field>
+      <field id="_email">
+        <phrase id="fldcaption" value="Email" />
+      </field>
+      <field id="_userlevel">
+        <phrase id="fldcaption" value="Userlevel" />
+        <phrase id="fldtagvalue1" value="-2" />
+        <phrase id="fldtagcaption1" value="Anonymous" />
+        <phrase id="fldtagvalue2" value="-1" />
+        <phrase id="fldtagcaption2" value="Administrator" />
+        <phrase id="fldtagvalue3" value="0" />
+        <phrase id="fldtagcaption3" value="Default" />
+        <phrase id="fldtagvalue4" value="1" />
+        <phrase id="fldtagcaption4" value="Inhouse Agents" />
+        <phrase id="fldtagvalue5" value="2" />
+        <phrase id="fldtagcaption5" value="Result Verifier" />
+      </field>
+      <field id="activated">
+        <phrase id="fldcaption" value="Activated" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="Activated" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="Deativated" />
+      </field>
+      <field id="location">
+        <phrase id="fldcaption" value="Location" />
+      </field>
+      <field id="haslogin">
+        <phrase id="fldcaption" value="haslogin" />
+      </field>
+      <field id="created_on">
+        <phrase id="fldcaption" value="Created on" />
+      </field>
+    </table>
+    <table id="stateadmin">
+      <phrase id="tblcaption" value="stateadmin" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="fullname">
+        <phrase id="fldcaption" value="Full Name" />
+      </field>
+      <field id="state">
+        <phrase id="fldcaption" value="State" />
+      </field>
+      <field id="_username">
+        <phrase id="fldcaption" value="Username" />
+      </field>
+      <field id="_password">
+        <phrase id="fldcaption" value="Password" />
+      </field>
+      <field id="_email">
+        <phrase id="fldcaption" value="Email" />
+      </field>
+      <field id="phone">
+        <phrase id="fldcaption" value="Phone" />
+      </field>
+      <field id="_userlevel">
+        <phrase id="fldcaption" value="Userlevel" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="State Admin" />
+      </field>
+      <field id="activated">
+        <phrase id="fldcaption" value="Activated" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="Active" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="Non Active" />
+      </field>
+      <field id="created_on">
+        <phrase id="fldcaption" value="Created on" />
+      </field>
+      <field id="__session">
+        <phrase id="fldcaption" value="session" />
+      </field>
+      <field id="hasloggedin">
+        <phrase id="fldcaption" value="hasloggedin" />
+      </field>
+    </table>
+    <table id="stopfagentedit">
+      <phrase id="tblcaption" value="stopfagentedit" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="status">
+        <phrase id="fldcaption" value="Status" />
+        <phrase id="fldtagvalue1" value="1" />
+        <phrase id="fldtagcaption1" value="Disable Edit" />
+        <phrase id="fldtagvalue2" value="0" />
+        <phrase id="fldtagcaption2" value="Allow Edit" />
+      </field>
+    </table>
+    <table id="homemsg">
+      <phrase id="tblcaption" value="homemsg" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="msg">
+        <phrase id="fldcaption" value="msg" />
+      </field>
+    </table>
+    <table id="not">
+      <phrase id="tblcaption" value="not" />
+    </table>
+    <table id="sms2">
+      <phrase id="tblcaption" value="sms" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="phonenumber">
+        <phrase id="fldcaption" value="phonenumber" />
+      </field>
+      <field id="_sms">
+        <phrase id="fldcaption" value="sms" />
+      </field>
+      <field id="date">
+        <phrase id="fldcaption" value="date" />
+      </field>
+    </table>
+    <table id="resultupdate">
+      <phrase id="tblcaption" value="resultupdate" />
+    </table>
+  </project>
+</ew-language>

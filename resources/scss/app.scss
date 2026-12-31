@@ -1,0 +1,7 @@
+// IgniteGen 4 — Application styles
+// Imports the default Bootstrap 5 theme.
+// To switch themes, change the import below to point to a file in themes/.
+
+@import './themes/default/variables';
+@import '~bootstrap/scss/bootstrap';
+@import './themes/default/overrides';
